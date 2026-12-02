@@ -4,7 +4,6 @@ import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
 
 const TOKEN_KEY = 'gs_token'
-const API_URL_KEY = 'gs_api_url'
 const useSecureStore = Platform.OS !== 'web'
 
 const rawBaseUrl = (
@@ -24,24 +23,6 @@ export const api = axios.create({
 
 export function setOnSessionExpired(cb: () => void) {
   onExpiredCallback = cb
-}
-
-export async function initApiConfig(): Promise<string> {
-  const custom = await AsyncStorage.getItem(API_URL_KEY)
-  if (custom) {
-    api.defaults.baseURL = custom
-  }
-  return api.defaults.baseURL || defaultBaseUrl
-}
-
-export async function setApiBaseUrl(url: string): Promise<void> {
-  const cleaned = url.trim().replace(/\/+$/, '')
-  api.defaults.baseURL = cleaned
-  await AsyncStorage.setItem(API_URL_KEY, cleaned)
-}
-
-export function getApiBaseUrl(): string {
-  return api.defaults.baseURL || defaultBaseUrl
 }
 
 export async function getToken(): Promise<string | null> {

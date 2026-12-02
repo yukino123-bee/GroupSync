@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
-import api, { clearToken, getToken, initApiConfig, setOnSessionExpired, setToken } from '../api/client'
+import api, { clearToken, getToken, setOnSessionExpired, setToken } from '../api/client'
 
 export interface User {
   id: number
@@ -39,7 +39,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setOnSessionExpired(() => setUser(null))
     ;(async () => {
       try {
-        await initApiConfig()
         const token = await getToken()
         if (token) {
           const { data } = await api.get<User>('/auth/me')

@@ -3,7 +3,8 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs'
 import { NavigationContainer } from '@react-navigation/native'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
 import React from 'react'
-import { TouchableOpacity, View } from 'react-native'
+import { StyleSheet, TouchableOpacity, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useAuth } from '../auth/AuthContext'
 import { LoadingView } from '../components/ui'
 import AnnouncementsScreen from '../screens/AnnouncementsScreen'
@@ -29,41 +30,83 @@ const Tab = createBottomTabNavigator()
 
 function HeaderActions({ navigation }: any) {
   return (
-    <View style={{ flexDirection: 'row', gap: 14, marginRight: 4 }}>
-      <TouchableOpacity onPress={() => navigation.navigate('Assignments')}>
-        <Ionicons name="clipboard-outline" size={22} color={colors.ink} />
+    <View style={navStyles.headerActions}>
+      <TouchableOpacity
+        style={navStyles.iconBtn}
+        onPress={() => navigation.navigate('Assignments')}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        accessibilityLabel="Assignments"
+      >
+        <Ionicons name="clipboard-outline" size={19} color={colors.text} />
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => navigation.navigate('Announcements')}>
-        <Ionicons name="megaphone-outline" size={22} color={colors.ink} />
+      <TouchableOpacity
+        style={navStyles.iconBtn}
+        onPress={() => navigation.navigate('Announcements')}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        accessibilityLabel="Announcements"
+      >
+        <Ionicons name="megaphone-outline" size={19} color={colors.text} />
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => navigation.navigate('Notifications')}>
-        <Ionicons name="notifications-outline" size={22} color={colors.ink} />
+      <TouchableOpacity
+        style={navStyles.iconBtn}
+        onPress={() => navigation.navigate('Notifications')}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        accessibilityLabel="Notifications"
+      >
+        <Ionicons name="notifications-outline" size={19} color={colors.text} />
       </TouchableOpacity>
-      <TouchableOpacity onPress={() => navigation.navigate('Profile')}>
-        <Ionicons name="person-circle-outline" size={24} color={colors.teal} />
+      <TouchableOpacity
+        style={[navStyles.iconBtn, navStyles.profileBtn]}
+        onPress={() => navigation.navigate('Profile')}
+        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
+        accessibilityLabel="Profile and settings"
+      >
+        <Ionicons name="person" size={18} color={colors.teal} />
       </TouchableOpacity>
     </View>
   )
 }
 
 function StudentTabs() {
+  const insets = useSafeAreaInsets()
+  const bottomPad = Math.max(insets.bottom, 8)
   return (
     <Tab.Navigator
       screenOptions={({ navigation, route }) => ({
         tabBarActiveTintColor: colors.teal,
         tabBarInactiveTintColor: colors.input,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: '#E6EDF2',
+          borderTopWidth: 1,
+          height: 58 + bottomPad,
+          paddingTop: 6,
+          paddingBottom: bottomPad,
+          elevation: 8,
+          shadowColor: '#0F172A',
+          shadowOpacity: 0.05,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: -2 },
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '700',
+          marginTop: 2,
+        },
         headerStyle: { backgroundColor: colors.surface },
-        headerTitleStyle: { fontWeight: '800', color: colors.ink },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontWeight: '800', fontSize: 20, color: colors.ink, letterSpacing: -0.3 },
         headerRight: () => <HeaderActions navigation={navigation} />,
-        tabBarIcon: ({ color, size }) => {
-          const icons: Record<string, keyof typeof Ionicons.glyphMap> = {
-            Home: 'home-outline',
-            Groups: 'people-outline',
-            Tasks: 'checkbox-outline',
-            Classes: 'book-outline',
-            Submissions: 'document-text-outline',
+        tabBarIcon: ({ color, focused }) => {
+          const icons: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+            Home: ['home', 'home-outline'],
+            Groups: ['people', 'people-outline'],
+            Tasks: ['checkbox', 'checkbox-outline'],
+            Classes: ['book', 'book-outline'],
+            Submissions: ['document-text', 'document-text-outline'],
           }
-          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={size} color={color} />
+          const pair = icons[route.name] || ['ellipse', 'ellipse-outline']
+          return <Ionicons name={focused ? pair[0] : pair[1]} size={22} color={color} />
         },
       })}
     >
@@ -77,22 +120,44 @@ function StudentTabs() {
 }
 
 function TeacherTabs() {
+  const insets = useSafeAreaInsets()
+  const bottomPad = Math.max(insets.bottom, 8)
   return (
     <Tab.Navigator
       screenOptions={({ navigation, route }) => ({
         tabBarActiveTintColor: colors.teal,
         tabBarInactiveTintColor: colors.input,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: '#E6EDF2',
+          borderTopWidth: 1,
+          height: 58 + bottomPad,
+          paddingTop: 6,
+          paddingBottom: bottomPad,
+          elevation: 8,
+          shadowColor: '#0F172A',
+          shadowOpacity: 0.05,
+          shadowRadius: 10,
+          shadowOffset: { width: 0, height: -2 },
+        },
+        tabBarLabelStyle: {
+          fontSize: 11,
+          fontWeight: '700',
+          marginTop: 2,
+        },
         headerStyle: { backgroundColor: colors.surface },
-        headerTitleStyle: { fontWeight: '800', color: colors.ink },
+        headerShadowVisible: false,
+        headerTitleStyle: { fontWeight: '800', fontSize: 20, color: colors.ink, letterSpacing: -0.3 },
         headerRight: () => <HeaderActions navigation={navigation} />,
-        tabBarIcon: ({ color, size }) => {
-          const icons: Record<string, keyof typeof Ionicons.glyphMap> = {
-            Home: 'home-outline',
-            Classes: 'book-outline',
-            Groups: 'people-outline',
-            Submissions: 'document-text-outline',
+        tabBarIcon: ({ color, focused }) => {
+          const icons: Record<string, [keyof typeof Ionicons.glyphMap, keyof typeof Ionicons.glyphMap]> = {
+            Home: ['home', 'home-outline'],
+            Classes: ['book', 'book-outline'],
+            Groups: ['people', 'people-outline'],
+            Submissions: ['document-text', 'document-text-outline'],
           }
-          return <Ionicons name={icons[route.name] || 'ellipse-outline'} size={size} color={color} />
+          const pair = icons[route.name] || ['ellipse', 'ellipse-outline']
+          return <Ionicons name={focused ? pair[0] : pair[1]} size={22} color={color} />
         },
       })}
     >
@@ -103,6 +168,29 @@ function TeacherTabs() {
     </Tab.Navigator>
   )
 }
+
+const navStyles = StyleSheet.create({
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    marginRight: 10,
+  },
+  iconBtn: {
+    width: 36,
+    height: 36,
+    borderRadius: 12,
+    backgroundColor: colors.bg,
+    borderWidth: 1,
+    borderColor: '#E6EDF2',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  profileBtn: {
+    backgroundColor: colors.tealSoft,
+    borderColor: colors.tealLight,
+  },
+})
 
 export default function AppNavigator() {
   const { user, loading } = useAuth()
