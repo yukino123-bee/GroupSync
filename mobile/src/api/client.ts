@@ -7,11 +7,12 @@ const TOKEN_KEY = 'gs_token'
 const API_URL_KEY = 'gs_api_url'
 const useSecureStore = Platform.OS !== 'web'
 
-const defaultBaseUrl = (
+const rawBaseUrl = (
   process.env.EXPO_PUBLIC_API_URL || 'https://groupsync-7nif.onrender.com/api'
 )
   .trim()
   .replace(/\/+$/, '')
+const defaultBaseUrl = rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`
 
 let cachedToken: string | null = null
 let onExpiredCallback: (() => void) | null = null

@@ -16,6 +16,8 @@ app = FastAPI(
 
 origins = [o.strip().rstrip("/") for o in settings.FRONTEND_URL.split(",") if o.strip()]
 allow_all = "*" in origins
+if not allow_all and "https://gsync-silk.vercel.app" not in origins:
+    origins.append("https://gsync-silk.vercel.app")
 
 app.add_middleware(
     CORSMiddleware,

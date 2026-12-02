@@ -1,9 +1,11 @@
 import axios from 'axios'
 
-const rawBaseUrl = import.meta.env.VITE_API_URL || 'https://groupsync-7nif.onrender.com/api'
+const rawBaseUrl = (import.meta.env.VITE_API_URL || 'https://groupsync-7nif.onrender.com/api')
+  .trim()
+  .replace(/\/+$/, '')
 
 const api = axios.create({
-  baseURL: rawBaseUrl.trim().replace(/\/+$/, ''),
+  baseURL: rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`,
   timeout: 30000,
 })
 
