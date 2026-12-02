@@ -41,7 +41,7 @@ export default function Register() {
       <form onSubmit={submit} className="mt-6 space-y-5">
         <RoleToggle value={form.role} onChange={(role) => setForm({ ...form, role })} />
         <Field label="Full name" required autoComplete="name" icon={<UserIcon />} value={form.full_name} onChange={set('full_name')} />
-        <Field label="School email" type="email" required autoComplete="email" placeholder="name@school.edu" icon={<MailIcon />} value={form.email} onChange={set('email')} />
+        <Field label="Email" type="email" required autoComplete="email" placeholder="name@example.com" icon={<MailIcon />} value={form.email} onChange={set('email')} />
         <PasswordField label="Password" required minLength={8} autoComplete="new-password" placeholder="At least 8 characters" value={form.password} onChange={set('password')} />
         <PasswordField label="Confirm password" required autoComplete="new-password" value={form.confirm_password} onChange={set('confirm_password')} />
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

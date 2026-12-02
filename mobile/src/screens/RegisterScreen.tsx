@@ -31,7 +31,7 @@ export default function RegisterScreen({ navigation }: any) {
       return
     }
     if (!email.trim()) {
-      setError('School email is required.')
+      setError('Email is required.')
       return
     }
     if (password.length < 8) {
@@ -101,10 +101,10 @@ export default function RegisterScreen({ navigation }: any) {
               placeholder="Alex Rivera"
             />
             <Field
-              label="School email"
+              label="Email"
               value={email}
               onChangeText={setEmail}
-              placeholder="alex@school.edu"
+              placeholder="alex@example.com"
               autoCapitalize="none"
               keyboardType="email-address"
             />

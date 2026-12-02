@@ -48,7 +48,7 @@ export default function Login() {
       </div>
       <form onSubmit={submit} className="mt-6 space-y-5">
         <RoleToggle value={role} onChange={setRole} />
-        <Field label="School email" type="email" required autoComplete="email" placeholder="name@school.edu" icon={<MailIcon />} value={form.email} onChange={set('email')} />
+        <Field label="Email" type="email" required autoComplete="email" placeholder="name@example.com" icon={<MailIcon />} value={form.email} onChange={set('email')} />
         <PasswordField label="Password" required autoComplete="current-password" placeholder="Your password" value={form.password} onChange={set('password')} />
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="accent-teal-700" />

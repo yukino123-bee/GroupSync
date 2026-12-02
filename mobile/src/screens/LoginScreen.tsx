@@ -27,7 +27,7 @@ export default function LoginScreen({ navigation }: any) {
   const handleSubmit = async () => {
     setError('')
     if (!email.trim() || !password) {
-      setError('Please enter your school email and password.')
+      setError('Please enter your email and password.')
       return
     }
     setLoading(true)
@@ -77,13 +77,13 @@ export default function LoginScreen({ navigation }: any) {
 
             <ErrorBanner message={error} />
 
-            <Text style={styles.label}>School email</Text>
+            <Text style={styles.label}>Email</Text>
             <View style={styles.inputRow}>
               <Ionicons name="mail-outline" size={18} color={colors.input} />
               <TextInput
                 value={email}
                 onChangeText={setEmail}
-                placeholder="you@school.edu"
+                placeholder="you@example.com"
                 placeholderTextColor={colors.input}
                 autoCapitalize="none"
                 keyboardType="email-address"
