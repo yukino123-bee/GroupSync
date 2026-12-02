@@ -23,6 +23,11 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
+    "extra": {
+      "eas": {
+        "projectId": "3addfbbd-9b00-410f-80e1-4ca12b42a0bc"
+      }
+    },
     "plugins": [
       "expo-sharing",
       "expo-secure-store"
