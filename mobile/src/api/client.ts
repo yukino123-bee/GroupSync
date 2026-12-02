@@ -7,16 +7,18 @@ const TOKEN_KEY = 'gs_token'
 const API_URL_KEY = 'gs_api_url'
 const useSecureStore = Platform.OS !== 'web'
 
-const defaultBaseUrl =
-  process.env.EXPO_PUBLIC_API_URL ||
-  (Platform.OS === 'android' ? 'http://10.0.2.2:8000/api' : 'http://localhost:8000/api')
+const defaultBaseUrl = (
+  process.env.EXPO_PUBLIC_API_URL || 'https://groupsync-7nif.onrender.com/api'
+)
+  .trim()
+  .replace(/\/+$/, '')
 
 let cachedToken: string | null = null
 let onExpiredCallback: (() => void) | null = null
 
 export const api = axios.create({
   baseURL: defaultBaseUrl,
-  timeout: 15000,
+  timeout: 30000,
 })
 
 export function setOnSessionExpired(cb: () => void) {

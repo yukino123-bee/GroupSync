@@ -1,5 +1,7 @@
 import os
 
+os.environ["ENVIRONMENT"] = "test"
+os.environ["SECRET_KEY"] = "test-secret-key-for-pytest-only-32bytes"
 os.environ["DATABASE_URL"] = "sqlite:///./pytest.db"
 os.environ["UPLOAD_DIR"] = "./test_uploads"
 os.environ["MAX_UPLOAD_MB"] = "1"

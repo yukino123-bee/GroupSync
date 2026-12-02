@@ -25,6 +25,9 @@ def rate_limit(scope: str, limit: int = 10, window: int = 60):
         cutoff = now - window
         while bucket and bucket[0] <= cutoff:
             bucket.popleft()
+        if not bucket:
+            _buckets.pop(key, None)
+            bucket = _buckets[key]
         if len(bucket) >= limit:
             raise HTTPException(
                 status.HTTP_429_TOO_MANY_REQUESTS,

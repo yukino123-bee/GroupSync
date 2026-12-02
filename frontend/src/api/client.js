@@ -1,7 +1,10 @@
 import axios from 'axios'
 
+const rawBaseUrl = import.meta.env.VITE_API_URL || 'https://groupsync-7nif.onrender.com/api'
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
+  baseURL: rawBaseUrl.trim().replace(/\/+$/, ''),
+  timeout: 30000,
 })
 
 // "Keep me logged in" stores the token in localStorage; otherwise it dies with the tab
