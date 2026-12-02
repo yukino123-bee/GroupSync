@@ -1,3 +1,8 @@
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+from alembic import command
+from alembic.config import Config
 from fastapi import Depends, FastAPI, HTTPException, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
@@ -7,8 +12,19 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.routers import announcements, assignments, auth, classes, contributions, dashboard, enrollments, evaluations, groups, notifications, project_submissions, submissions, tasks
 
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if settings.ENVIRONMENT.lower() != "test":
+        alembic_ini = Path(__file__).resolve().parent.parent / "alembic.ini"
+        if alembic_ini.exists():
+            command.upgrade(Config(str(alembic_ini)), "head")
+    yield
+
+
 app = FastAPI(
     title="GroupSync API",
+    lifespan=lifespan,
     docs_url="/docs" if settings.DOCS_ENABLED else None,
     redoc_url="/redoc" if settings.DOCS_ENABLED else None,
     openapi_url="/openapi.json" if settings.DOCS_ENABLED else None,
