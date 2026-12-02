@@ -7,6 +7,7 @@ import { TouchableOpacity, View } from 'react-native'
 import { useAuth } from '../auth/AuthContext'
 import { LoadingView } from '../components/ui'
 import AnnouncementsScreen from '../screens/AnnouncementsScreen'
+import AssignmentsScreen from '../screens/AssignmentsScreen'
 import GroupDetailScreen from '../screens/GroupDetailScreen'
 import LoginScreen from '../screens/LoginScreen'
 import MyTasksScreen from '../screens/MyTasksScreen'
@@ -29,6 +30,9 @@ const Tab = createBottomTabNavigator()
 function HeaderActions({ navigation }: any) {
   return (
     <View style={{ flexDirection: 'row', gap: 14, marginRight: 4 }}>
+      <TouchableOpacity onPress={() => navigation.navigate('Assignments')}>
+        <Ionicons name="clipboard-outline" size={22} color={colors.ink} />
+      </TouchableOpacity>
       <TouchableOpacity onPress={() => navigation.navigate('Announcements')}>
         <Ionicons name="megaphone-outline" size={22} color={colors.ink} />
       </TouchableOpacity>
@@ -130,6 +134,7 @@ export default function AppNavigator() {
             <Stack.Screen name="TaskDetail" component={TaskDetailScreen} options={{ title: 'Task' }} />
             <Stack.Screen name="ClassDetail" component={ClassDetailScreen} options={{ title: 'Class' }} />
             <Stack.Screen name="SubmissionReview" component={SubmissionReviewScreen} options={{ title: 'Review Submission' }} />
+            <Stack.Screen name="Assignments" component={AssignmentsScreen} options={{ title: 'Assignments' }} />
             <Stack.Screen name="Announcements" component={AnnouncementsScreen} options={{ title: 'Announcements' }} />
             <Stack.Screen name="Notifications" component={NotificationsScreen} options={{ title: 'Notifications' }} />
             <Stack.Screen name="Profile" component={ProfileScreen} options={{ title: 'Profile & Settings' }} />
