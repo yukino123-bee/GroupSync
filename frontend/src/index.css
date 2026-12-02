@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+body { font-family: var(--font-sans); color: #1e293b; font-feature-settings: 'tnum' 1; }
+h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.015em; }
+/* keyboard focus is always visible */
+:focus-visible { outline: 2px solid #115e59; outline-offset: 2px; }
+/* fingers need bigger targets than mice */
+@media (pointer: coarse) {
+  button, [role='tab'], select, input:not([type='checkbox']):not([type='radio']):not([type='file']) { min-height: 44px; }
+}
+
+/* cards: hairline border plus soft modern elevation shadow */
+.card {
+  border: 1px solid rgba(226, 232, 240, 0.85);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+}
+
+html { font-size: clamp(16px, min(calc(0.55vw + 9px), 2.05vh), 22px); }
+
+@theme {
+  /* accent: back to teal, one step darker than the stock Tailwind teal */
+  --color-teal-50: #f0fdfa;
+  --color-teal-100: #ccfbf1;
+  --color-teal-200: #99f6e4;
+  --color-teal-300: #5eead4;
+  --color-teal-400: #2dd4bf;
+  --color-teal-600: #0f766e;
+  --color-teal-700: #115e59;
+  --color-teal-800: #134e4a;
+  --color-teal-900: #042f2e;
+  --color-teal-950: #022322;
+  /* colour roles from design/tokens.json (contrast-checked); components can use these classes */
+  --color-surface: #ffffff;
+  --color-line: #e2e8f0;
+  --color-input: #64748b;
+  --color-muted: #475569;
+  --color-accent-soft: #f0fdfa;
+  --color-sheet: #cdeee7; /* logo sheet */
+  --color-panel: #e7f2ef; /* auth showcase panel */
+  --color-ink: #0f172a;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+}
+
+/* Auth screens: logo intro and entrance effects (pure CSS, no extra packages) */
+@keyframes gs-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes gs-pop { 0% { transform: scale(0.3) rotate(-25deg); opacity: 0; } 60% { transform: scale(1.12) rotate(4deg); opacity: 1; } 100% { transform: scale(1) rotate(0); opacity: 1; } }
+@keyframes gs-rise { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes gs-float { 0%, 100% { transform: translate(0, 0) scale(1); } 50% { transform: translate(18px, -22px) scale(1.08); } }
+@keyframes gs-shine { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+@keyframes gs-wiggle { 0%, 100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-3px) rotate(-6deg); } 60% { transform: translateY(1px) rotate(4deg); } }
+@keyframes gs-spin-slow { to { transform: rotate(360deg); } }
+@keyframes gs-ring { 0% { transform: scale(0.6); opacity: 0.6; } 100% { transform: scale(2.2); opacity: 0; } }
+@keyframes gs-intro-out { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-100%); opacity: 0.4; } }
+@keyframes gs-card-in { from { transform: translateY(24px) scale(0.97); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.gs-draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: gs-draw 0.9s 0.35s cubic-bezier(0.65, 0, 0.35, 1) forwards; }
+.gs-clip { transform-box: fill-box; transform-origin: 50% 80%; }
+.group:hover .gs-clip { animation: gs-wiggle 0.7s ease-in-out; }
+.gs-pop { animation: gs-pop 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.gs-rise { animation: gs-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.gs-float { animation: gs-float 9s ease-in-out infinite; }
+.gs-ring { animation: gs-ring 2s 0.4s ease-out infinite; }
+.gs-spin { animation: gs-spin-slow 14s linear infinite; }
+.gs-shine {
+  background: linear-gradient(110deg, currentColor 35%, #5eead4 50%, currentColor 65%) 0 0 / 200% 100%;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  animation: gs-shine 2.6s 1.2s linear infinite;
+}
+.gs-intro-out { animation: gs-intro-out 0.7s cubic-bezier(0.76, 0, 0.24, 1) forwards; }
+.gs-card-in { animation: gs-card-in 0.7s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .gs-clip { animation: none; }
+  .gs-draw, .gs-pop, .gs-rise, .gs-float, .gs-ring, .gs-spin, .gs-shine, .gs-intro-out, .gs-card-in { animation: none !important; }
+  .gs-draw { stroke-dashoffset: 0; }
+  .gs-shine { -webkit-text-fill-color: currentColor; background: none; }
+}

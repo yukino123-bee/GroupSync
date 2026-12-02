@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "GroupSync",
+    "slug": "gsync",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.groupsync.app"
+    },
+    "android": {
+      "package": "com.groupsync.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#0F766E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "5c1e57c8-1b73-45d2-b1c2-5da22a1e6bad"
+      }
+    },
+    "plugins": [
+      "expo-sharing",
+      "expo-secure-store"
+    ]
+  }
+}

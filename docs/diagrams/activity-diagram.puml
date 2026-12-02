@@ -1,0 +1,81 @@
+@startuml
+title GroupSync - Activity Diagram (end-to-end process)
+skinparam shadowing false
+
+|Student (member)|
+start
+:Register or log in;
+if (Start a new group?) then (yes)
+  :Create group;
+  :Creator becomes leader;
+else (no)
+  :Enter group ID to request joining;
+  |Student (leader)|
+  :Review join request;
+  if (Approve?) then (yes)
+    :Member added to group;
+  else (no)
+    :Request rejected;
+    stop
+  endif
+endif
+
+|Student (leader)|
+:Enroll group in a class\nusing the class code;
+
+|Teacher|
+:Review enrollment request;
+if (Approve?) then (yes)
+  :Group joins the class;
+else (no)
+  :Request rejected;
+  |Student (leader)|
+  stop
+endif
+
+|Student (leader)|
+:Create task and assign\na member;
+
+|Student (assignee)|
+:Upload work for the task;
+note right: task status: submitted
+
+|Student (leader)|
+:Open submission for review;
+note right: task status: under review
+if (Work accepted?) then (yes)
+  :Approve work;
+  note right: task status: approved
+  |Student (assignee)|
+  :Finalize task;
+  note right: task status: finalized
+else (revision needed)
+  :Request revision with feedback;
+  note right: task status: revision required
+  |Student (assignee)|
+  :Upload a new version;
+  note right: back to submitted
+endif
+
+|Student (leader)|
+:Submit final project\n(one or more files);
+note right: project status: pending evaluation
+
+|Teacher|
+:Open project submission;
+:Grade and give feedback;
+if (Decision?) then (approved)
+  :Project status: approved;
+else (needs revision)
+  :Project status: needs revision;
+  |Student (leader)|
+  :Upload a new version of the project;
+  note right: a new version is created,\nold versions are never overwritten
+  |Teacher|
+  :Grade the new version;
+endif
+
+|Teacher|
+:Publish announcements\nand check reports;
+stop
+@enduml

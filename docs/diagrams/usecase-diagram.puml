@@ -1,0 +1,52 @@
+@startuml
+title GroupSync - Use Case Diagram
+left to right direction
+skinparam shadowing false
+
+actor "Student" as S
+actor "Group Leader" as L
+actor "Teacher" as T
+
+rectangle GroupSync {
+  usecase "Register / log in" as UC1
+  usecase "Create group" as UC2
+  usecase "Request to join group" as UC3
+  usecase "Approve / reject join requests" as UC4
+  usecase "Enroll group in class" as UC5
+  usecase "Create and assign tasks" as UC6
+  usecase "Upload task work" as UC7
+  usecase "Review task work" as UC8
+  usecase "Finalize approved task" as UC9
+  usecase "Submit final project" as UC10
+  usecase "View notifications" as UC11
+  usecase "View group contributions" as UC12
+  usecase "Create class" as UC13
+  usecase "Approve / reject enrollment" as UC14
+  usecase "Publish announcements" as UC15
+  usecase "Grade final project" as UC16
+  usecase "View reports and progress" as UC17
+}
+
+S --> UC1
+S --> UC3
+S --> UC7
+S --> UC11
+S --> UC12
+
+L --|> S
+L --> UC2
+L --> UC4
+L --> UC5
+L --> UC6
+L --> UC8
+L --> UC9
+L --> UC10
+
+T --> UC1
+T --> UC13
+T --> UC14
+T --> UC15
+T --> UC16
+T --> UC17
+
+@enduml

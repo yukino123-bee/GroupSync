@@ -1,0 +1,38 @@
+import axios from 'axios'
+
+const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api',
+})
+
+// "Keep me logged in" stores the token in localStorage; otherwise it dies with the tab
+export const getToken = () => localStorage.getItem('token') || sessionStorage.getItem('token')
+export const setToken = (token, remember) => {
+  clearToken()
+  ;(remember ? localStorage : sessionStorage).setItem('token', token)
+}
+export const clearToken = () => {
+  localStorage.removeItem('token')
+  sessionStorage.removeItem('token')
+}
+
+api.interceptors.request.use((config) => {
+  const token = getToken()
+  if (token) config.headers.Authorization = `Bearer ${token}`
+  return config
+})
+
+// An expired or invalid token ends the session: clear it and let the app send you to the login page
+api.interceptors.response.use(
+  (r) => r,
+  (err) => {
+    const url = err.config?.url || ''
+    if (err.response?.status === 401 && getToken() && !url.startsWith('/auth/login') && !url.startsWith('/auth/register')) {
+      clearToken()
+      sessionStorage.setItem('gs-expired', '1')
+      window.dispatchEvent(new Event('gs-session-expired'))
+    }
+    return Promise.reject(err)
+  },
+)
+
+export default api
