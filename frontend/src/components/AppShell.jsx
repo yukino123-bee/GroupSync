@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
-import { BoardIcon, BookIcon, ChartIcon, ClassIcon, HomeIcon, InboxIcon, LogoutIcon, MegaphoneIcon, TaskIcon, UsersIcon } from './icons'
+import { BoardIcon, BookIcon, ChartIcon, ClassIcon, HomeIcon, InboxIcon, LogoutIcon, MegaphoneIcon, TaskIcon, UserIcon, UsersIcon } from './icons'
 import Logo from './Logo'
 import NotificationBell from './NotificationBell'
 import ProfileModal from './ProfileModal'
@@ -28,9 +28,44 @@ const NAV = {
   ],
 }
 
+const MOBILE_TABS = {
+  student: [
+    { label: 'Home', to: '/student', end: true, icon: HomeIcon },
+    { label: 'Groups', to: '/student/groups', icon: UsersIcon },
+    { label: 'Tasks', to: '/student/tasks', icon: TaskIcon },
+    { label: 'Classes', to: '/student/classes', icon: ClassIcon },
+    { label: 'Submissions', to: '/student/submissions', icon: InboxIcon },
+  ],
+  teacher: [
+    { label: 'Home', to: '/teacher', end: true, icon: HomeIcon },
+    { label: 'Classes', to: '/teacher/classes', icon: ClassIcon },
+    { label: 'Groups', to: '/teacher/groups', icon: UsersIcon },
+    { label: 'Submissions', to: '/teacher/submissions', icon: InboxIcon },
+  ],
+}
+
+function mobileHeaderTitle(pathname) {
+  if (pathname === '/student' || pathname === '/teacher') return 'Dashboard'
+  if (pathname.startsWith('/student/groups/')) return 'Group'
+  if (pathname.startsWith('/student/groups')) return 'Groups'
+  if (pathname.startsWith('/student/tasks')) return 'My Tasks'
+  if (pathname.startsWith('/student/classes')) return 'Classes'
+  if (pathname.startsWith('/student/submissions')) return 'Submissions'
+  if (pathname.startsWith('/teacher/classes/')) return 'Class'
+  if (pathname.startsWith('/teacher/classes')) return 'Classes'
+  if (pathname.startsWith('/teacher/groups')) return 'Groups'
+  if (pathname.startsWith('/teacher/submissions/')) return 'Review Submission'
+  if (pathname.startsWith('/teacher/submissions')) return 'Submissions'
+  if (pathname.startsWith('/teacher/reports')) return 'Reports'
+  if (pathname.endsWith('/assignments')) return 'Assignments'
+  if (pathname.endsWith('/announcements')) return 'Announcements'
+  if (pathname.startsWith('/notifications')) return 'Notifications'
+  return 'GroupSync'
+}
+
 export default function AppShell() {
   const { user, logout } = useAuth()
-  const [open, setOpen] = useState(false)
+  const location = useLocation()
   const [profile, setProfile] = useState(false)
   const content = useRef(null)
 
@@ -47,40 +82,35 @@ export default function AppShell() {
   const link = ({ isActive }) =>
     `flex items-center gap-3 rounded px-3 py-2 text-sm transition ${isActive ? 'bg-teal-50 font-semibold text-teal-800' : 'text-slate-600 hover:bg-slate-50 hover:text-ink'}`
 
+  const headerIconBtn = ({ isActive }) =>
+    `flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+      isActive
+        ? 'border-teal-200 bg-teal-50 text-teal-700'
+        : 'border-[#E6EDF2] bg-slate-50 text-slate-700 hover:bg-teal-50 hover:text-teal-700'
+    }`
+
+  const rolePrefix = `/${user.role}`
+  const headerTitle = mobileHeaderTitle(location.pathname)
+
   return (
     <div className="min-h-screen bg-slate-50 md:flex">
       <a href="#main" className="sr-only z-50 rounded bg-white px-4 py-2 font-semibold text-teal-800 focus:not-sr-only focus:fixed focus:left-4 focus:top-4">Skip to content</a>
-      {open && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[1px] md:hidden"
-          onClick={() => setOpen(false)}
-          aria-hidden="true"
-        />
-      )}
-      <aside
-        className={`${open ? 'translate-x-0' : '-translate-x-full'} fixed inset-y-0 left-0 z-40 flex w-72 max-w-[82vw] flex-col border-r border-slate-100 bg-white p-4 shadow-xl transition-transform duration-200 ease-out md:sticky md:top-0 md:z-auto md:h-screen md:w-64 md:shrink-0 md:translate-x-0 md:shadow-none`}
-      >
-        <div className="mb-6 flex items-center justify-between px-2 md:mb-8">
+
+      {/* Desktop sidebar */}
+      <aside className="hidden md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-r md:border-slate-100 md:bg-white md:p-4">
+        <div className="mb-8 flex items-center justify-between px-2">
           <Logo size={38} className="inline-flex" />
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close menu"
-            className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50 md:hidden"
-          >
-            Close
-          </button>
         </div>
         <nav aria-label="Main" className="flex-1 space-y-1 overflow-y-auto">
           {NAV[user.role].map(({ label, to, end, icon: Icon }) => (
-            <NavLink key={to} to={to} end={end} className={link} onClick={() => setOpen(false)}>
+            <NavLink key={to} to={to} end={end} className={link}>
               <Icon />
               {label}
             </NavLink>
           ))}
         </nav>
         <div className="mt-4 border-t border-slate-200 pt-4">
-          <button onClick={() => { setOpen(false); setProfile(true) }} aria-label="View your profile" className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-slate-50">
+          <button onClick={() => setProfile(true)} aria-label="View your profile" className="flex w-full items-center gap-3 rounded-lg px-2 py-2 text-left transition hover:bg-slate-50">
             <UserAvatar name={user.full_name} />
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold text-ink">{user.full_name}</span>
@@ -99,20 +129,73 @@ export default function AppShell() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-t-[3px] border-b-slate-100 border-t-teal-600 bg-white/90 px-4 py-3 shadow-sm backdrop-blur sm:px-8">
-          <button
-            onClick={() => setOpen(!open)}
-            aria-expanded={open}
-            aria-label="Toggle menu"
-            className="rounded-md border border-slate-200 px-3 py-1.5 text-sm font-semibold text-teal-800 hover:bg-teal-50 md:hidden"
-          >
-            Menu
-          </button>
-          <Logo size={36} className="md:hidden" />
-          <span className="ml-auto flex items-center gap-4"><NotificationBell /></span>
+        {/* Top bar: mobile matches native app header; desktop keeps compact top bar */}
+        <header className="sticky top-0 z-20 flex items-center justify-between gap-3 border-b border-[#E6EDF2] bg-white/95 px-4 py-3 backdrop-blur md:border-t-[3px] md:border-b-slate-100 md:border-t-teal-600 md:px-8 md:shadow-sm">
+          <span className="truncate font-display text-xl font-extrabold tracking-tight text-ink md:hidden">
+            {headerTitle}
+          </span>
+
+          {/* Mobile header quick actions matching mobile app AppNavigator */}
+          <div className="flex items-center gap-2 md:hidden">
+            <NavLink to={`${rolePrefix}/assignments`} aria-label="Assignments" className={headerIconBtn}>
+              <BookIcon />
+            </NavLink>
+            <NavLink to={`${rolePrefix}/announcements`} aria-label="Announcements" className={headerIconBtn}>
+              <MegaphoneIcon />
+            </NavLink>
+            <NotificationBell compact />
+            <button
+              type="button"
+              onClick={() => setProfile(true)}
+              aria-label="Profile and settings"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-teal-100 bg-teal-50 text-teal-600 transition hover:bg-teal-100"
+            >
+              <UserIcon />
+            </button>
+          </div>
+
+          {/* Desktop header right */}
+          <span className="ml-auto hidden items-center gap-4 md:flex">
+            <NotificationBell />
+          </span>
         </header>
-        <div id="main" ref={content} tabIndex={-1} className="outline-none"><Outlet /></div>
+
+        <div id="main" ref={content} tabIndex={-1} className="pb-24 outline-none md:pb-0">
+          <Outlet />
+        </div>
       </div>
+
+      {/* Mobile bottom tab bar matching mobile app AppNavigator */}
+      <nav
+        aria-label="Bottom navigation"
+        className="fixed inset-x-0 bottom-0 z-30 border-t border-[#E6EDF2] bg-white/95 shadow-[0_-2px_10px_rgba(15,23,42,0.05)] backdrop-blur md:hidden"
+        style={{ paddingBottom: 'max(env(safe-area-inset-bottom), 8px)' }}
+      >
+        <div className="mx-auto flex max-w-lg items-stretch justify-around px-1 pt-1.5">
+          {MOBILE_TABS[user.role].map(({ label, to, end, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) =>
+                `flex flex-1 flex-col items-center justify-center gap-0.5 rounded-lg py-1 text-[11px] font-bold transition ${
+                  isActive ? 'text-teal-600' : 'text-[#64748B] hover:text-ink'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <span className={`flex h-6 w-6 items-center justify-center ${isActive ? 'scale-105' : ''} transition-transform`}>
+                    <Icon />
+                  </span>
+                  <span className="truncate">{label}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
+
       <ProfileModal open={profile} onClose={() => setProfile(false)} />
     </div>
   )

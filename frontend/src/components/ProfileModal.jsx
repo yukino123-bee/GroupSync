@@ -6,13 +6,13 @@ import Eyebrow from './Eyebrow'
 import Field from './Field'
 import PasswordField from './PasswordField'
 import UserAvatar from './UserAvatar'
-import { UserIcon } from './icons'
+import { LogoutIcon, UserIcon } from './icons'
 
 const EMPTY_PW = { current_password: '', new_password: '', confirm_password: '' }
 
 // Your profile as a dialog, not a page. Native <dialog> gives focus trapping, Esc to close and an inert background.
 export default function ProfileModal({ open, onClose }) {
-  const { user, setUser } = useAuth()
+  const { user, setUser, logout } = useAuth()
   const ref = useRef(null)
   const [tab, setTab] = useState('profile')
   const [name, setName] = useState(user.full_name)
@@ -90,14 +90,14 @@ export default function ProfileModal({ open, onClose }) {
       aria-labelledby="profile-title"
       className="m-auto w-[min(32rem,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-900/45"
     >
-      <div className="flex max-h-[calc(100vh-3rem)] flex-col">
+      <div className="flex max-h-[calc(100vh-2rem)] flex-col sm:max-h-[calc(100vh-3rem)]">
         {/* Identity header */}
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-6 py-5">
+        <div className="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5">
           <div className="flex min-w-0 items-center gap-3.5">
             <UserAvatar name={user.full_name} size={52} />
             <div className="min-w-0">
               <Eyebrow>{user.role}</Eyebrow>
-              <h2 id="profile-title" className="truncate font-display text-xl font-extrabold text-ink">
+              <h2 id="profile-title" className="truncate font-display text-lg font-extrabold text-ink sm:text-xl">
                 {user.full_name}
               </h2>
               <p className="truncate text-xs text-slate-500">{user.email}</p>
@@ -114,7 +114,7 @@ export default function ProfileModal({ open, onClose }) {
         </div>
 
         {/* Section tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50/60 px-6" role="tablist" aria-label="Account settings">
+        <div className="flex border-b border-slate-200 bg-slate-50/60 px-4 sm:px-6" role="tablist" aria-label="Account settings">
           {[
             ['profile', 'Profile'],
             ['password', 'Password'],
@@ -137,7 +137,7 @@ export default function ProfileModal({ open, onClose }) {
         </div>
 
         {/* Active form */}
-        <div className="overflow-y-auto p-6">
+        <div className="overflow-y-auto p-4 sm:p-6">
           {tab === 'profile' ? (
             <form onSubmit={saveProfile} className="space-y-4">
               <Field
@@ -212,6 +212,21 @@ export default function ProfileModal({ open, onClose }) {
               </div>
             </form>
           )}
+
+          {/* Sign Out footer matching mobile ProfileScreen */}
+          <div className="mt-5 border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              onClick={() => {
+                onClose()
+                logout()
+              }}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50/70 px-4 py-2.5 text-sm font-bold text-red-700 transition hover:border-red-300 hover:bg-red-100/80 hover:text-red-800"
+            >
+              <LogoutIcon />
+              <span>Sign Out</span>
+            </button>
+          </div>
         </div>
       </div>
     </dialog>

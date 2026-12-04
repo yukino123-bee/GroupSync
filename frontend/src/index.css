@@ -11,11 +11,15 @@ h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0
 
 /* cards: hairline border plus soft modern elevation shadow */
 .card {
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  border-radius: 1rem;
+  border: 1px solid #e6edf2;
+  border-radius: 1.125rem;
   background: var(--color-surface);
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
+  box-shadow: 0 2px 8px 0 rgba(15, 23, 42, 0.03), 0 1px 2px -1px rgba(15, 23, 42, 0.03);
 }
+
+/* hide scrollbars on horizontal mobile pill rows */
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
 html { font-size: clamp(16px, min(calc(0.55vw + 9px), 2.05vh), 22px); }
 

@@ -1,7 +1,7 @@
 // Accessible tab bar: tabs = [{ id, label, badge? }]
 export default function Tabs({ tabs, value, onChange }) {
   return (
-    <div role="tablist" aria-label="Sections" className="flex gap-6 overflow-x-auto overflow-y-hidden border-b border-slate-200">
+    <div role="tablist" aria-label="Sections" className="no-scrollbar flex gap-4 overflow-x-auto overflow-y-hidden border-b border-slate-200 sm:gap-6">
       {tabs.map((t) => (
         <button
           key={t.id}

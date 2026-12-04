@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import EmptyState from '../components/EmptyState'
 import Hero from '../components/Hero'
-import { CalendarIcon, ClassIcon, MegaphoneIcon, PlusIcon, PulseIcon, TaskIcon, UsersIcon } from '../components/icons'
+import { BellIcon, BookIcon, CalendarIcon, ClassIcon, MegaphoneIcon, PlusIcon, PulseIcon, TaskIcon, UsersIcon } from '../components/icons'
 import PageState from '../components/PageState'
 import Panel from '../components/Panel'
 import StatCard from '../components/StatCard'
@@ -12,8 +12,9 @@ import { useFetch } from './useFetch'
 
 const when = (iso) => new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })
 const label = (a) => a.replace(/_/g, ' ')
-const solid = 'flex items-center gap-2 rounded-lg bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-teal-800 transition active:scale-[0.98]'
-const ghost = 'flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs hover:bg-slate-50 transition active:scale-[0.98]'
+const solid = 'flex items-center gap-2 rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs hover:bg-teal-700 transition active:scale-[0.98] md:rounded-lg md:bg-teal-700 md:px-4 md:py-2.5 md:text-sm md:font-semibold md:hover:bg-teal-800'
+const ghost = 'flex items-center gap-2 rounded-xl border border-teal-300/30 bg-white/10 px-3.5 py-2 text-xs font-bold text-white hover:bg-white/20 transition active:scale-[0.98] md:rounded-lg md:border-slate-300 md:bg-white md:px-4 md:py-2.5 md:text-sm md:font-semibold md:text-slate-700 md:shadow-xs md:hover:bg-slate-50'
+const quickChip = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#E6EDF2] bg-white px-3.5 py-2 text-xs font-bold text-ink shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition hover:border-teal-200 hover:bg-teal-50/60'
 
 export default function StudentDashboard() {
   const { user } = useAuth()
@@ -25,8 +26,8 @@ export default function StudentDashboard() {
     : data.pending_tasks === 0 ? 'You’re all caught up on your tasks.' : `You have ${data.pending_tasks} task${data.pending_tasks === 1 ? '' : 's'} to finish.`
 
   return (
-    <main className="space-y-6 p-4 sm:p-8">
-      <Hero name={user.full_name} subtitle={subtitle}>
+    <main className="space-y-4 p-4 sm:space-y-6 sm:p-8">
+      <Hero name={user.full_name} subtitle={subtitle} workspace="Student Workspace">
         <Link to="/student/groups?panel=create" className={solid}><PlusIcon />Create group</Link>
         <Link to="/student/groups?panel=join" className={ghost}>Join group</Link>
       </Hero>
@@ -35,7 +36,7 @@ export default function StudentDashboard() {
 
       {data && (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
             <StatCard
               label="Groups"
               value={data.groups_count}
@@ -45,7 +46,7 @@ export default function StudentDashboard() {
               hint={data.groups_count === 0 ? 'No active groups yet' : `${data.groups_count} active group${data.groups_count === 1 ? '' : 's'}`}
             />
             <StatCard
-              label="Enrolled classes"
+              label="Classes"
               value={data.classes_count}
               to="/student/classes"
               icon={ClassIcon}
@@ -53,13 +54,29 @@ export default function StudentDashboard() {
               hint={data.classes_count === 0 ? 'Not enrolled in any class' : `${data.classes_count} enrolled class${data.classes_count === 1 ? '' : 'es'}`}
             />
             <StatCard
-              label="Pending tasks"
+              label="Pending"
               value={data.pending_tasks}
               to="/student/tasks"
               icon={TaskIcon}
               color="amber"
               hint={data.pending_tasks === 0 ? 'All tasks completed' : `${data.pending_tasks} pending task${data.pending_tasks === 1 ? '' : 's'}`}
             />
+          </div>
+
+          {/* Mobile quick action chips matching StudentDashboardScreen */}
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto py-0.5 md:hidden">
+            <Link to="/student/assignments" className={quickChip}>
+              <span className="text-teal-600"><BookIcon /></span>
+              Assignments
+            </Link>
+            <Link to="/student/announcements" className={quickChip}>
+              <span className="text-teal-600"><MegaphoneIcon /></span>
+              Announcements
+            </Link>
+            <Link to="/notifications" className={quickChip}>
+              <span className="text-teal-600"><BellIcon /></span>
+              Notifications
+            </Link>
           </div>
 
           {data.groups_count === 0 && (

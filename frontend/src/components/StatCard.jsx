@@ -37,24 +37,42 @@ export default function StatCard({ label, value, to, icon: Icon, color = 'teal',
       theme="light"
       intensity={0.22}
       spotlightColor={t.glow}
-      className="!rounded-xl !p-5 sm:!p-6 border border-slate-200/80 bg-white shadow-xs transition-all duration-200 hover:shadow-md hover:border-slate-300"
+      className="!rounded-2xl !p-3.5 md:!rounded-xl md:!p-6 border border-[#E6EDF2] bg-white shadow-[0_2px_6px_rgba(15,23,42,0.03)] transition-all duration-200 hover:shadow-md hover:border-slate-300"
     >
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
-        {Icon && (
-          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${t.bg} ${t.text} ${t.border}`}>
-            <Icon />
-          </span>
+      {/* Mobile layout matching mobile app StatCard */}
+      <div className="md:hidden">
+        <div className="flex items-center justify-between gap-1.5">
+          {Icon && (
+            <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] ${t.bg} ${t.text}`}>
+              <Icon />
+            </span>
+          )}
+          <p className="font-display text-[22px] font-extrabold leading-none tracking-tight tabular-nums text-ink">
+            {value}
+          </p>
+        </div>
+        <p className="mt-2.5 truncate text-xs font-semibold text-slate-600">{label}</p>
+      </div>
+
+      {/* Desktop layout */}
+      <div className="hidden md:block">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-500">{label}</p>
+          {Icon && (
+            <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border ${t.bg} ${t.text} ${t.border}`}>
+              <Icon />
+            </span>
+          )}
+        </div>
+        <p className="mt-3 font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-5xl">
+          {value}
+        </p>
+        {hint && (
+          <p className="mt-2.5 truncate text-xs font-medium text-slate-500">
+            {hint}
+          </p>
         )}
       </div>
-      <p className="mt-3 font-display text-4xl font-extrabold leading-none tracking-tight text-ink sm:text-5xl">
-        {value}
-      </p>
-      {hint && (
-        <p className="mt-2.5 truncate text-xs font-medium text-slate-500">
-          {hint}
-        </p>
-      )}
     </SpotlightCard>
   )
 
