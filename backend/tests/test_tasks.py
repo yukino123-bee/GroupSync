@@ -1,8 +1,31 @@
 from sqlalchemy import select
+import pytest
 
 from app.core.database import SessionLocal
 from app.models.task import ActivityLog
 from tests.conftest import register
+
+
+@pytest.mark.parametrize("departure", ["leave", "remove"])
+def test_departed_member_cannot_see_assigned_tasks(client, departure):
+    lead, mem, out, gid, ids = team(client)
+    task = client.post(f"/api/groups/{gid}/tasks", headers=lead, json={
+        "title": "Private task", "assignee_id": ids["member"], "deadline": "2030-01-01T00:00:00Z",
+    }).json()
+    # Membership in another group must not restore access to the departed group.
+    client.post("/api/groups", headers=mem, json={"name": "Other group", "project_title": "Other project"})
+    assert client.get("/api/student/dashboard", headers=mem).json()["pending_tasks"] == 1
+    if departure == "leave":
+        response = client.post(f"/api/groups/{gid}/leave", headers=mem)
+    else:
+        response = client.delete(f"/api/groups/{gid}/members/{ids['member']}", headers=lead)
+    assert response.status_code == 204
+    assert client.get("/api/tasks/mine", headers=mem).json() == []
+    dashboard = client.get("/api/student/dashboard", headers=mem).json()
+    assert dashboard["pending_tasks"] == 0
+    assert dashboard["upcoming_deadlines"] == []
+    assert client.get(f"/api/groups/{gid}/tasks/{task['id']}", headers=mem).status_code == 404
+    assert client.get(f"/api/groups/{gid}/tasks/{task['id']}", headers=lead).status_code == 200
 
 
 def team(client):

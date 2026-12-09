@@ -79,10 +79,14 @@ async def submit_project(group_id: int, project_title: str = Form(..., min_lengt
         raise conflict("Enroll the group in a class before submitting the final project")
     if not 1 <= len(files) <= MAX_FILES:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, f"Upload between 1 and {MAX_FILES} files")
+    # Versions remain unique across the group; revision eligibility belongs to the current class.
     latest = db.scalar(select(ProjectSubmission).where(ProjectSubmission.group_id == group_id)
                        .order_by(ProjectSubmission.version.desc()))
-    if latest and latest.status != "needs_revision":
-        raise conflict("The latest version is " + latest.status.replace("_", " ")
+    class_latest = db.scalar(select(ProjectSubmission).where(ProjectSubmission.group_id == group_id,
+                                                            ProjectSubmission.class_id == g.class_id)
+                             .order_by(ProjectSubmission.version.desc()))
+    if class_latest and class_latest.status != "needs_revision":
+        raise conflict("The latest version is " + class_latest.status.replace("_", " ")
                        + "; a new version can only be submitted after the teacher requests a revision")
     stored: list[StoredFile] = []
     try:

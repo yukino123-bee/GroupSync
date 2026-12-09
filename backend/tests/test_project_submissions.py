@@ -1,4 +1,5 @@
 import os
+import pytest
 
 from app.core.database import SessionLocal
 from app.models.project_submission import ProjectSubmission
@@ -6,6 +7,32 @@ from tests.conftest import register
 from tests.test_tasks import team
 
 CLASS = dict(name="Web", academic_year="2026-2027", year_level="3")
+
+
+@pytest.mark.parametrize("old_status", ["approved", "pending_evaluation", "needs_revision"])
+def test_class_transfer_uses_current_class_status_and_preserves_versions(client, old_status):
+    lead, mem, out, gid, url = enrolled_team(client)
+    old = submit(client, lead, url).json()
+    set_status(old["id"], old_status)
+    old_teacher = client.post("/api/auth/login", json={"email": "t@x.com", "password": "password1"}).json()
+    headers = {"Authorization": f"Bearer {old_teacher['access_token']}"}
+    assert client.post(f"/api/classes/{old['class_id']}/groups/{gid}/remove", headers=headers).status_code == 204
+    teacher = register(client, "teacher", "new-teacher@x.com")
+    new_class = client.post("/api/classes", json=CLASS | {"name": "New class"}, headers=teacher).json()
+    request = client.post(f"/api/groups/{gid}/enrollment", json={"class_code": new_class["class_code"]}, headers=lead).json()
+    assert client.post(f"/api/enrollments/{request['id']}/approve", headers=teacher).status_code == 200
+    progress = client.get("/api/teacher/groups", headers=teacher).json()[0]
+    assert progress["latest_version"] is None
+    response = submit(client, lead, url)
+    assert response.status_code == 201
+    new = response.json()
+    assert new["class_id"] == new_class["id"] and new["version"] == 2
+    assert submit(client, lead, url).status_code == 409
+    set_status(new["id"], "needs_revision")
+    assert submit(client, lead, url).json()["version"] == 3
+    history = client.get(url, headers=mem).json()
+    assert [v["version"] for v in history] == [3, 2, 1]
+    assert history[-1]["class_id"] == old["class_id"]
 
 
 def enrolled_team(client):

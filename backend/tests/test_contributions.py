@@ -3,6 +3,33 @@ from tests.test_submissions import up
 from tests.test_tasks import team
 
 
+def test_former_member_history_survives_departure_and_reassignment(client):
+    lead, mem, out, gid, ids = team(client)
+    base = f"/api/groups/{gid}/tasks"
+    body = {"title": "Historical work", "assignee_id": ids["member"]}
+    task = client.post(base, json=body, headers=lead).json()
+    up(client, mem, f"{base}/{task['id']}")
+    client.put(f"{base}/{task['id']}", json=body | {"assignee_id": ids["leader"]}, headers=lead)
+    assert client.post(f"/api/groups/{gid}/leave", headers=mem).status_code == 204
+    response = client.get(f"/api/groups/{gid}/contributions", headers=lead)
+    assert response.status_code == 200
+    records = {r["user_id"]: r for r in response.json()}
+    former = records[ids["member"]]
+    assert former["role"] == "former_member"
+    assert former["summary"]["tasks_assigned"] == 1
+    assert former["summary"]["submissions"] == 1
+    assert former["tasks"][0]["reassigned_away"] is True
+    assert former["timeline"]
+    assert client.get(f"/api/groups/{gid}/contributions", headers=mem).status_code == 404
+    # Rejoining must merge history into the current membership, without duplicates.
+    group = client.get(f"/api/groups/{gid}", headers=lead).json()
+    request = client.post("/api/groups/join", json={"group_code": group["group_code"]}, headers=mem).json()
+    assert client.post(f"/api/groups/{gid}/requests/{request['id']}/approve", headers=lead).status_code == 200
+    mine = client.get(f"/api/groups/{gid}/contributions", headers=mem).json()
+    assert len(mine) == 1 and mine[0]["role"] == "member"
+    assert mine[0]["summary"]["submissions"] == 1
+
+
 def test_contribution_records_and_visibility(client):
     lead, mem, out, gid, ids = team(client)
     base = f"/api/groups/{gid}/tasks"

@@ -30,10 +30,12 @@ def student_dashboard(db: Session = Depends(get_db), user: User = Depends(studen
                              .where(GroupMember.user_id == user.id)).all()
     group_ids = [m.group_id for m in memberships]
     led = [m.group_id for m in memberships if m.role == "leader"]
-    open_tasks = select(Task).where(Task.assignee_id == user.id, Task.deleted_at.is_(None), Task.status.in_(OPEN))
+    open_tasks = select(Task).where(Task.assignee_id == user.id, Task.group_id.in_(group_ids),
+                                    Task.deleted_at.is_(None), Task.status.in_(OPEN))
     pending = db.scalar(select(func.count()).select_from(open_tasks.subquery()))
     deadlines = db.execute(select(Task, Group.name).join(Group, Group.id == Task.group_id)
-                           .where(Task.assignee_id == user.id, Task.deleted_at.is_(None), Task.status.in_(OPEN),
+                           .where(Task.assignee_id == user.id, Task.group_id.in_(group_ids),
+                                  Task.deleted_at.is_(None), Task.status.in_(OPEN),
                                   Task.deadline.is_not(None))
                            .order_by(Task.deadline).limit(5)).all()
     # members only see activity that involves them; leaders see their whole group
@@ -82,7 +84,8 @@ def progress(db: Session, teacher: User) -> list[GroupProgress]:
     members = dict(db.execute(select(GroupMember.group_id, func.count()).where(GroupMember.group_id.in_(ids))
                               .group_by(GroupMember.group_id)).all())
     latest_by_group: dict[int, ProjectSubmission] = {}
-    for ps in db.scalars(select(ProjectSubmission).where(ProjectSubmission.group_id.in_(ids))
+    for ps in db.scalars(select(ProjectSubmission).join(Group, Group.id == ProjectSubmission.group_id)
+                         .where(ProjectSubmission.group_id.in_(ids), ProjectSubmission.class_id == Group.class_id)
                          .order_by(ProjectSubmission.version.desc())):
         latest_by_group.setdefault(ps.group_id, ps)
     latest_ids = [ps.id for ps in latest_by_group.values()]

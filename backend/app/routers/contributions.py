@@ -21,18 +21,20 @@ def build(db: Session, group_id: int, only_user_id: int | None = None) -> list[M
     members = db.execute(select(GroupMember, User.full_name).join(User, User.id == GroupMember.user_id)
                          .where(GroupMember.group_id == group_id).order_by(GroupMember.id)).all()
     names = {gm.user_id: n for gm, n in members}
+    roles = {gm.user_id: gm.role for gm, _ in members}
     tasks = {t.id: t for t in db.scalars(select(Task).where(Task.group_id == group_id))}  # includes deleted
     logs = list(db.scalars(select(ActivityLog).where(ActivityLog.group_id == group_id).order_by(ActivityLog.id)))
     subs = defaultdict(list)
     for s in db.scalars(select(TaskSubmission).where(TaskSubmission.task_id.in_(tasks)).order_by(TaskSubmission.revision_number)):
         subs[(s.task_id, s.submitted_by)].append(s)
-    for uid in {l.actor_id for l in logs} | {t.created_by for t in tasks.values()}:
-        if uid not in names:  # someone who has since left the group still appears in history
-            names[uid] = db.get(User, uid).full_name
+    historical_ids = ({l.actor_id for l in logs} | {l.subject_id for l in logs if l.subject_id is not None}
+                      | {t.created_by for t in tasks.values()} | {t.assignee_id for t in tasks.values()}
+                      | {uid for _, uid in subs})
+    for former in db.scalars(select(User).where(User.id.in_(historical_ids - names.keys())).order_by(User.id)):
+        names[former.id] = former.full_name
 
     out = []
-    for gm, name in members:
-        uid = gm.user_id
+    for uid, name in names.items():
         if only_user_id and uid != only_user_id:
             continue
         assigned_at, approved_at, finalized_at = {}, {}, {}
@@ -63,7 +65,7 @@ def build(db: Session, group_id: int, only_user_id: int | None = None) -> list[M
             revisions_requested=sum(1 for l in logs if l.subject_id == uid and l.action == "revision_requested"),
             approved=len(approved_at), finalized=len(finalized_at),
             tasks_created=sum(1 for l in logs if l.actor_id == uid and l.action == "task_created"))
-        out.append(MemberContribution(user_id=uid, full_name=name, role=gm.role, summary=summary,
+        out.append(MemberContribution(user_id=uid, full_name=name, role=roles.get(uid, "former_member"), summary=summary,
                                       tasks=records, timeline=timeline))
     return out
 

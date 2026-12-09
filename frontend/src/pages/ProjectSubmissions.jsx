@@ -23,7 +23,8 @@ export default function ProjectSubmissions({ group }) {
 
   useEffect(load, [load])
 
-  const latest = versions?.[0]
+  const latest = versions?.find((version) => version.class_id === group.class_id)
+  const nextVersion = (versions?.[0]?.version || 0) + 1
   const canSubmit = leader && group.class_id && (!latest || latest.status === 'needs_revision')
 
   const submit = async (e) => {
@@ -51,7 +52,7 @@ export default function ProjectSubmissions({ group }) {
 
       {canSubmit && (
         <form onSubmit={submit} className="mb-4 space-y-3 rounded bg-slate-50 p-4 text-sm">
-          <p className="font-medium text-slate-700">{latest ? `Submit version ${latest.version + 1}` : 'Submit the final project to your teacher'}</p>
+          <p className="font-medium text-slate-700">{versions?.length ? `Submit version ${nextVersion}` : 'Submit the final project to your teacher'}</p>
           <label className="block font-medium text-slate-700">
             Project title
             <input name="project_title" required minLength={2} value={form.project_title} onChange={set('project_title')} className={input} />

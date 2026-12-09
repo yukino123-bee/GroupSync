@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useState } from 'react'
+import { isAxiosError } from 'axios'
 import api, { clearToken, getToken, setOnSessionExpired, setToken } from '../api/client'
 
 export interface User {
@@ -44,8 +45,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           const { data } = await api.get<User>('/auth/me')
           setUser(data)
         }
-      } catch {
-        await clearToken()
+      } catch (err) {
+        if (isAxiosError(err) && err.response?.status === 401) await clearToken()
       } finally {
         setLoading(false)
       }

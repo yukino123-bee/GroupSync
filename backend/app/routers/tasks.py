@@ -114,5 +114,6 @@ def delete_task(group_id: int, task_id: int, db: Session = Depends(get_db), user
 
 @router.get("/tasks/mine", response_model=list[TaskOut])
 def my_tasks(db: Session = Depends(get_db), user: User = Depends(student)):
-    q = select(Task).where(Task.assignee_id == user.id, Task.deleted_at.is_(None))
+    mine = select(GroupMember.group_id).where(GroupMember.user_id == user.id)
+    q = select(Task).where(Task.assignee_id == user.id, Task.group_id.in_(mine), Task.deleted_at.is_(None))
     return tasks_out(db, list(db.scalars(q.order_by(Task.deadline.is_(None), Task.deadline, Task.id))))

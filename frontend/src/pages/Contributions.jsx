@@ -98,7 +98,7 @@ function MemberRow({ m, percent, series, index, isOpen, onToggle }) {
           <div className="min-w-0">
             <div className="flex items-center gap-2">
               <span className="truncate font-semibold text-ink">{m.full_name}</span>
-              <span className="text-xs capitalize text-slate-500">{m.role}</span>
+              <span className="text-xs capitalize text-slate-500">{m.role.replace(/_/g, ' ')}</span>
             </div>
           </div>
         </div>

@@ -21,7 +21,9 @@ export function AuthProvider({ children }) {
     api
       .get('/auth/me')
       .then((r) => setUser(r.data))
-      .catch(clearToken)
+      .catch((err) => {
+        if (err.response?.status === 401) clearToken()
+      })
       .finally(() => setLoading(false))
   }, [])
 
