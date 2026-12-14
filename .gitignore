@@ -28,3 +28,6 @@ npm-debug.log*
 Thumbs.db
 .vscode/
 .claude/
+
+# Public build config (no secrets)
+!frontend/.env.production
