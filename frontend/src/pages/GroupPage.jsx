@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import Eyebrow from '../components/Eyebrow'
 import EmptyState from '../components/EmptyState'
 import Panel from '../components/Panel'
+import StatusBadge from '../components/StatusBadge'
 import Tabs from '../components/Tabs'
 import UserAvatar from '../components/UserAvatar'
 import AnnouncementList from './AnnouncementList'
@@ -72,28 +73,61 @@ export default function GroupPage() {
         {editing ? (
           <GroupForm group={group} onSaved={() => { setEditing(false); load() }} onCancel={() => setEditing(false)} />
         ) : (
-          <header className="border-b border-slate-200 pb-6">
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="max-w-2xl">
-                <Eyebrow>{[group.my_role, group.class_name, group.subject !== group.class_name && group.subject].filter(Boolean).join(' · ')}</Eyebrow>
-                <h1 className="mt-2 text-4xl font-extrabold leading-none text-ink sm:text-5xl">{group.name}</h1>
-                <p className="mt-3 text-lg font-medium text-slate-700">{group.project_title}</p>
-                {group.project_description && <p className="mt-1 text-slate-600">{group.project_description}</p>}
+          <>
+            {/* Mobile summary card matching GroupDetailScreen */}
+            <header className="card p-4 md:hidden">
+              <div className="flex items-center justify-between gap-2">
+                <h1 className="truncate font-display text-[19px] font-extrabold text-ink">{group.name}</h1>
+                <StatusBadge status={group.my_role} />
               </div>
+              <p className="mt-1 text-[15px] font-semibold text-teal-700">{group.project_title}</p>
+              {group.project_description && <p className="mt-1.5 text-[13px] text-slate-700">{group.project_description}</p>}
+              <p className="mt-2 text-xs text-slate-500">
+                {group.group_code ? `Group code: ${group.group_code} · ` : ''}
+                {group.class_name
+                  ? `Class: ${group.class_name}`
+                  : group.pending_enrollment
+                    ? `Pending: ${group.pending_enrollment}`
+                    : 'Not enrolled in a class'}
+              </p>
               {leader && (
-                <button onClick={() => setEditing(true)} className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Edit group</button>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+                  <CodeChip label="Group ID" code={group.group_code} />
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className="rounded-xl border border-teal-600 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-700"
+                  >
+                    Edit group
+                  </button>
+                </div>
               )}
-            </div>
-            <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="flex -space-x-2 [&>span]:ring-2 [&>span]:ring-white">
-                  {group.members.slice(0, 5).map((m) => <UserAvatar key={m.user_id} name={m.full_name} size={34} />)}
-                </span>
-                <span className="text-sm text-slate-600">{group.members.length} member{group.members.length === 1 ? '' : 's'}</span>
+            </header>
+
+            {/* Desktop editorial header */}
+            <header className="hidden border-b border-slate-200 pb-6 md:block">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="max-w-2xl">
+                  <Eyebrow>{[group.my_role, group.class_name, group.subject !== group.class_name && group.subject].filter(Boolean).join(' · ')}</Eyebrow>
+                  <p className="mt-2 font-display text-4xl font-extrabold leading-none text-ink sm:text-5xl">{group.name}</p>
+                  <p className="mt-3 text-lg font-medium text-slate-700">{group.project_title}</p>
+                  {group.project_description && <p className="mt-1 text-slate-600">{group.project_description}</p>}
+                </div>
+                {leader && (
+                  <button onClick={() => setEditing(true)} className="rounded border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50">Edit group</button>
+                )}
               </div>
-              {leader && <CodeChip label="Group ID" code={group.group_code} />}
-            </div>
-          </header>
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="flex -space-x-2 [&>span]:ring-2 [&>span]:ring-white">
+                    {group.members.slice(0, 5).map((m) => <UserAvatar key={m.user_id} name={m.full_name} size={34} />)}
+                  </span>
+                  <span className="text-sm text-slate-600">{group.members.length} member{group.members.length === 1 ? '' : 's'}</span>
+                </div>
+                {leader && <CodeChip label="Group ID" code={group.group_code} />}
+              </div>
+            </header>
+          </>
         )}
 
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}

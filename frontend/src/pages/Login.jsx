@@ -4,13 +4,14 @@ import { useAuth } from '../auth/AuthContext'
 import AuthLayout from '../components/AuthLayout'
 import Avatar from '../components/Avatar'
 import Field from '../components/Field'
+import GoogleButton from '../components/GoogleButton'
 import { MailIcon, ShieldIcon } from '../components/icons'
 import PasswordField from '../components/PasswordField'
 import RoleToggle from '../components/RoleToggle'
 import { errorText } from './errorText'
 
 export default function Login() {
-  const { user, login } = useAuth()
+  const { user, login, googleLogin } = useAuth()
   const navigate = useNavigate()
   const [role, setRole] = useState('student')
   const [form, setForm] = useState({ email: '', password: '' })
@@ -35,6 +36,19 @@ export default function Login() {
     }
   }
 
+  const google = async (credential) => {
+    setError('')
+    sessionStorage.removeItem('gs-expired')
+    setBusy(true)
+    try {
+      await googleLogin({ credential, role }, { remember, expectRole: role })
+      navigate('/')
+    } catch (err) {
+      setError(errorText(err))
+      setBusy(false)
+    }
+  }
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   return (
@@ -48,6 +62,7 @@ export default function Login() {
       </div>
       <form onSubmit={submit} className="mt-6 space-y-5">
         <RoleToggle value={role} onChange={setRole} />
+        <GoogleButton onCredential={google} text="signin_with" disabled={busy} />
         <Field label="Email" type="email" required autoComplete="email" placeholder="name@example.com" icon={<MailIcon />} value={form.email} onChange={set('email')} />
         <PasswordField label="Password" required autoComplete="current-password" placeholder="Your password" value={form.password} onChange={set('password')} />
         <label className="flex items-center gap-2 text-sm text-slate-600">

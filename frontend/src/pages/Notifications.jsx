@@ -47,14 +47,52 @@ export default function Notifications() {
 
   return (
     <main className="p-4 sm:p-8">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <PageHeader title="Notifications" subtitle={unread ? `${unread} unread` : 'You are all caught up.'}>
-          {unread > 0 && <button onClick={readAll} className="rounded border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">Mark all as read</button>}
-        </PageHeader>
+      <div className="mx-auto max-w-3xl space-y-4 md:space-y-6">
+        {/* Mobile Mark all as read button matching NotificationsScreen */}
+        {unread > 0 && (
+          <button
+            type="button"
+            onClick={readAll}
+            className="flex min-h-[46px] w-full items-center justify-center rounded-[14px] border border-teal-600 bg-teal-50 px-4 py-2.5 text-sm font-bold text-teal-700 transition hover:bg-teal-100/70 md:hidden"
+          >
+            Mark all as read
+          </button>
+        )}
+
+        {/* Desktop header */}
+        <div className="hidden md:block">
+          <PageHeader title="Notifications" subtitle={unread ? `${unread} unread` : 'You are all caught up.'}>
+            {unread > 0 && <button onClick={readAll} className="rounded border border-teal-700 px-4 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-50">Mark all as read</button>}
+          </PageHeader>
+        </div>
+
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {items === null && !error && <p className="text-slate-500">Loading...</p>}
         {items?.length === 0 && <EmptyState title="No notifications yet">Task assignments, reviews, announcements and grades will show up here.</EmptyState>}
-        <ul className="space-y-2">
+
+        {/* Mobile card list matching NotificationsScreen */}
+        <ul className="space-y-2.5 md:hidden">
+          {items?.map((n) => (
+            <li key={n.id}>
+              <button
+                type="button"
+                onClick={() => open(n)}
+                className={`block w-full card p-4 text-left transition active:scale-[0.99] ${
+                  n.read ? '' : '!border-teal-600 !bg-teal-50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2.5">
+                  <span className="flex-1 text-sm font-semibold text-ink">{n.message}</span>
+                  {!n.read && <span aria-label="unread" className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-teal-600" />}
+                </div>
+                <span className="mt-1.5 block text-xs text-slate-500">{when(n.created_at)}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+
+        {/* Desktop list */}
+        <ul className="hidden space-y-2 md:block">
           {items?.map((n) => {
             const Icon = ICONS[n.kind] || BellIcon
             return (

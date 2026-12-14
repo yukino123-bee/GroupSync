@@ -22,6 +22,11 @@ class LoginIn(BaseModel):
     password: str
 
 
+class GoogleIn(BaseModel):
+    credential: str = Field(min_length=20, max_length=4096)
+    role: Literal["student", "teacher"] = "student"  # only used when the account is created
+
+
 class UserOut(BaseModel):
     id: int
     full_name: str

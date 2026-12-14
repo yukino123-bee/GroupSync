@@ -58,8 +58,8 @@ export default function StudentSubmissions() {
 
   return (
     <main className="p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="border-b border-slate-200 pb-6">
+      <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+        <header className="hidden border-b border-slate-200 pb-6 md:block">
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
             Final project submissions
           </h1>
@@ -106,8 +106,112 @@ export default function StudentSubmissions() {
           </p>
         )}
 
+        {/* Mobile card list matching StudentSubmissionsScreen */}
         {data && (
-          <section className="card overflow-hidden">
+          <div className="space-y-3 md:hidden">
+            {data.length > 0 && (
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5" role="group" aria-label="Filter by status">
+                {FILTERS.map(([val, text]) => (
+                  <button
+                    key={val}
+                    type="button"
+                    onClick={() => setStatusFilter(val)}
+                    className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                      statusFilter === val
+                        ? 'border-teal-600 bg-teal-600 text-white'
+                        : 'border-[#E6EDF2] bg-white text-slate-600'
+                    }`}
+                  >
+                    {text}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {data.length === 0 ? (
+              <div className="card p-4">
+                <EmptyState title="No project submissions">
+                  Final submissions from your groups will appear here.
+                </EmptyState>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="card p-6 text-center text-sm text-slate-500">
+                No submissions match this filter.
+              </div>
+            ) : (
+              <ul className="space-y-3">
+                {filtered.map((s) => {
+                  const expanded = isExpanded(s.id)
+                  return (
+                    <li key={s.id} className="card p-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <h2 className="truncate font-display text-base font-extrabold text-ink">
+                          {s.project_title} (v{s.version})
+                        </h2>
+                        <StatusBadge status={s.status} />
+                      </div>
+                      <p className="mt-1 text-xs text-slate-500">{s.group_name} · {s.class_name}</p>
+                      <p className="mt-0.5 text-xs text-slate-500">Submitted {when(s.submitted_at)}</p>
+
+                      {s.evaluation && (
+                        <div className="mt-2.5 rounded-[10px] bg-teal-50 p-2.5">
+                          <p className="text-sm font-extrabold text-teal-800">
+                            Grade: {s.evaluation.grade}{s.evaluation.max_grade ? `/${s.evaluation.max_grade}` : ''}
+                          </p>
+                          <p className="mt-1 whitespace-pre-line text-xs text-slate-700">{s.evaluation.feedback}</p>
+                        </div>
+                      )}
+
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggle(s.id)}
+                          className="rounded-lg border border-teal-700/20 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800"
+                        >
+                          {expanded ? 'Hide files' : `Files (${s.files?.length || 0})`}
+                        </button>
+                        <Link
+                          to={`/student/groups/${s.group_id}`}
+                          className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700"
+                        >
+                          Open group
+                        </Link>
+                      </div>
+
+                      {expanded && (
+                        <div className="mt-3 space-y-2.5 border-t border-slate-100 pt-3">
+                          {s.notes && <p className="whitespace-pre-line text-xs text-slate-600">{s.notes}</p>}
+                          {s.files?.length ? (
+                            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200/80 bg-slate-50/60">
+                              {s.files.map((f) => (
+                                <li key={f.id} className="flex items-center justify-between gap-2 px-3 py-2 text-xs">
+                                  <span className="truncate font-medium text-ink">{f.file_name} ({kb(f.file_size)})</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => fetchFile(s, f)}
+                                    className="shrink-0 font-bold text-teal-700"
+                                  >
+                                    Download
+                                  </button>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : (
+                            <p className="text-xs text-slate-500">No files attached.</p>
+                          )}
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* Desktop list */}
+        {data && (
+          <section className="hidden card overflow-hidden md:block">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 sm:px-6">
               <h2 className="font-display text-base font-bold text-ink">
                 Submitted versions

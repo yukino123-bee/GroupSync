@@ -22,5 +22,7 @@ services:
         value: 1440
       - key: FRONTEND_URL
         value: "https://gsync-silk.vercel.app"
+      - key: GOOGLE_CLIENT_ID
+        value: "184477568578-b07lnta8g6j0mu45ts3trbpsg6hjdds6.apps.googleusercontent.com"
       - key: UPLOAD_DIR
         sync: false  # point to a persistent disk mount path on Render (e.g. /var/data/uploads)

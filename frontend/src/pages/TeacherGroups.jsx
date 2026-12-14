@@ -56,9 +56,9 @@ export default function TeacherGroups() {
 
   return (
     <main className="p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        {/* Open editorial header matching ClassPage & SubmissionReview */}
-        <header className="border-b border-slate-200 pb-6">
+      <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+        {/* Desktop open editorial header */}
+        <header className="hidden border-b border-slate-200 pb-6 md:block">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
@@ -132,8 +132,89 @@ export default function TeacherGroups() {
 
         <PageState data={data} error={error} />
 
+        {/* Mobile card list matching TeacherGroupsScreen */}
         {data && (
-          <section className="card overflow-hidden">
+          <div className="space-y-3 md:hidden">
+            {data.length > 0 && (
+              <>
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search group or project..."
+                  aria-label="Search groups"
+                  className="w-full rounded-xl border border-[#E6EDF2] bg-white px-3.5 py-2.5 text-sm text-ink placeholder:text-slate-400 focus:border-teal-600 focus:outline-none"
+                />
+                <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+                  {STATUS_FILTERS.map(([val, text]) => (
+                    <button
+                      key={val}
+                      type="button"
+                      onClick={() => setStatusFilter(val)}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                        statusFilter === val
+                          ? 'border-teal-600 bg-teal-600 text-white'
+                          : 'border-[#E6EDF2] bg-white text-slate-600'
+                      }`}
+                    >
+                      {text}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {data.length === 0 ? (
+              <div className="card p-4">
+                <EmptyState title="No groups yet">
+                  Groups enrolled in your classes will appear here.
+                </EmptyState>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="card p-6 text-center text-sm text-slate-500">
+                No groups match your current filter.
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {filtered.map((g) => (
+                  <li key={`${g.class_id}-${g.group_id}`} className="card p-4">
+                    <div className="flex items-center justify-between gap-2">
+                      <h2 className="truncate font-display text-base font-extrabold text-ink">{g.group_name}</h2>
+                      {g.latest_grade != null ? (
+                        <span className="shrink-0 text-[15px] font-extrabold text-teal-600">{g.latest_grade}/100</span>
+                      ) : (
+                        <StatusBadge status={g.latest_status || 'pending'} />
+                      )}
+                    </div>
+                    <p className="mt-1 text-sm font-semibold text-teal-700">{g.project_title}</p>
+                    <p className="mt-1 text-xs text-slate-500">
+                      {g.class_name} · {g.member_count} member{g.member_count === 1 ? '' : 's'} · {g.tasks_done}/{g.tasks_total} tasks done
+                    </p>
+                    <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-2.5">
+                      <button
+                        type="button"
+                        onClick={() => setViewing(g)}
+                        className="rounded-lg border border-teal-700/20 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-800"
+                      >
+                        Contributions
+                      </button>
+                      <Link
+                        to={`/teacher/classes/${g.class_id}`}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-700"
+                      >
+                        Open class
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* Desktop card table */}
+        {data && (
+          <section className="hidden card overflow-hidden md:block">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-3.5 sm:px-6">
               <h2 className="font-display text-base font-bold text-ink">
                 Enrolled groups

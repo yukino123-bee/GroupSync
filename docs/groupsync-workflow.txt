@@ -1,0 +1,88 @@
+GROUPSYNC SYSTEM WORKFLOW (END-TO-END)
+======================================
+Reference screenshots folder:
+C:\Users\cagat\Desktop\Project\Groupsync\docs\mobile-screenshots\
+
+OVERVIEW
+--------
+GroupSync is an academic collaborative project management platform with two main user roles:
+1. Teacher - creates classes, approves group enrollments, posts announcements and assignments, monitors group task progress, and evaluates final project submissions.
+2. Student (Group Leader & Group Member) - forms or joins project groups, enrolls the group in a class, assigns and completes tasks with revision tracking, and submits the final project for teacher evaluation.
+
+
+PHASE 1: ACCOUNT CREATION & AUTHENTICATION
+------------------------------------------
+1. Login Screen (01_login_screen.png)
+   - Users pick their role (Student or Teacher) and sign in with email and password.
+2. Teacher Registration (02_register_teacher_account.png)
+   - New teachers register with Full Name, Email, Password, and Role = Teacher.
+   - Automatically redirected to Teacher Workspace Dashboard (03_teacher_dashboard_initial.png).
+3. Student Registration (14_register_student_leader.png, 23_register_student_member.png)
+   - Students register with Role = Student and land on Student Workspace Dashboard (15_student_dashboard_initial.png).
+
+
+PHASE 2: TEACHER CLASS SETUP, ANNOUNCEMENTS & ASSIGNMENTS
+---------------------------------------------------------
+1. Create a Class (04_teacher_classes_empty.png -> 05_teacher_create_class_modal.png -> 06_teacher_classes_created.png)
+   - Teacher opens Classes tab -> taps "+ Create Class" -> enters Class Name, Academic Year, Year Level, and Section.
+   - System generates a unique Class Code (e.g., STXZFHLE) that students use to enroll their groups.
+2. Class Detail View (07_teacher_class_detail.png)
+   - Shows Class Code, pending Enrollment Requests, and Enrolled Groups.
+3. Post Class Announcement (08_teacher_announcements_empty.png -> 09_teacher_post_announcement_modal.png -> 10_teacher_announcements_posted.png)
+   - Teacher taps Announcements icon in top bar -> selects class -> posts title and message.
+4. Post Assignment (11_teacher_post_assignment_modal.png -> 12_teacher_assignments_posted.png)
+   - Teacher taps Assignments icon in top bar -> targets all groups in a class or one specific group -> sets title, instructions, and optional due date.
+5. Profile & Settings (13_teacher_profile_and_settings.png)
+   - Users can update their profile name, change password, or Sign Out.
+
+
+PHASE 3: STUDENT GROUP FORMATION & CLASS ENROLLMENT
+---------------------------------------------------
+1. Create a Project Group (16_student_groups_empty.png -> 17_student_create_group_modal.png -> 18_student_groups_created.png)
+   - Student opens Groups tab -> taps "+ Create Group" -> enters Group Name, Project Title, Subject, and Description.
+   - Creator becomes Group Leader and receives a unique Group Code (e.g., 4DSVL6VF).
+2. Request Class Enrollment (19_student_group_detail.png -> 20_student_enroll_class_modal.png)
+   - Group Leader opens Group Detail -> taps "Enroll Class" -> enters the Teacher's Class Code -> submits enrollment request.
+3. Teacher Approves Enrollment (21_teacher_enrollment_request_pending.png -> 22_teacher_class_enrolled_groups.png)
+   - Teacher opens the Class Detail screen -> sees Enrollment Request -> taps "Approve".
+   - Group is now officially enrolled in the class and can receive class announcements, assignments, and submit final projects.
+
+
+PHASE 4: TEAM COLLABORATION (JOINING GROUP & TASK WORKFLOW)
+-----------------------------------------------------------
+1. Member Joins Group by Code (24_student_join_group_modal.png)
+   - Another student opens Groups tab -> taps "Join by Code" -> enters Group Code -> previews group -> taps "Request Join".
+2. Leader Approves Member (25_student_leader_join_request_pending.png)
+   - Group Leader opens Group Detail -> sees Join Request -> taps "Approve".
+3. Leader Creates & Assigns Tasks (26_student_create_task_modal.png -> 27_student_group_tasks_tab.png)
+   - Leader taps "+ New Task" -> sets Title, Description, Assignee (team member), and Priority (low/medium/high).
+   - System sends a notification to the assigned member and logs the activity.
+4. Group Management Tabs
+   - Tasks Tab (27_student_group_tasks_tab.png): lists all group tasks with status badges.
+   - Members Tab (28_student_group_members_tab.png): lists leader and members with join dates.
+   - Contributions Tab (29_student_group_contributions_tab.png): tracks each member's assigned tasks, completed tasks, submissions, and contribution percentage.
+
+
+PHASE 5: STUDENT TASK EXECUTION, UPDATES & SUBMISSIONS
+------------------------------------------------------
+1. Assigned Member Views Task (35_student_dashboard_populated.png -> 36_student_my_tasks_tab.png -> 37_student_task_detail_screen.png)
+   - Assigned student sees pending task count on Dashboard and opens "My Tasks" tab.
+   - Tapping the task opens Task Detail where they can add notes, pick a file, and tap "Upload Submission".
+2. Leader Review Loop
+   - Leader reviews submitted task revisions -> can Start Review, Request Revision with feedback, Approve, and Finalize the task.
+3. Student Views Classes, Assignments, Announcements & Notifications
+   - Classes Tab (30_student_classes_enrolled.png)
+   - Submissions Tab (31_student_submissions_tab.png)
+   - Assignments Screen (32_student_assignments_screen.png)
+   - Announcements Screen (33_student_announcements_screen.png)
+   - Notifications Screen (34_student_notifications_screen.png)
+
+
+PHASE 6: FINAL PROJECT SUBMISSION & TEACHER EVALUATION
+------------------------------------------------------
+1. Final Project Submission
+   - Once tasks are ready, the Group Leader opens Group Detail -> taps "Submit Project" -> attaches deliverables and notes -> submits version v1 (and v2+ if revision is requested).
+2. Teacher Monitoring & Grading (38_teacher_dashboard_populated.png -> 39_teacher_groups_tab.png -> 40_teacher_submissions_tab.png -> 41_teacher_notifications_screen.png)
+   - Teacher Dashboard shows live counts (Classes, Groups, Enroll Requests, To Grade) and Group Progress.
+   - Teacher opens Submissions tab -> reviews attached files and member contributions -> enters numeric Grade (0-100), Written Feedback, and Decision (Approved or Needs Revision).
+   - Students immediately see their grade, feedback, and updated status in their Submissions tab and Notifications.

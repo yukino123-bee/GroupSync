@@ -72,8 +72,29 @@ export default function SubmissionReview() {
           <span>Submissions</span>
         </Link>
 
-        {/* Open editorial header matching ClassPage */}
-        <header className="border-b border-slate-200 pb-6">
+        {/* Mobile summary card matching SubmissionReviewScreen */}
+        <header className="card p-4 md:hidden">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="truncate font-display text-base font-extrabold text-ink">
+              {sub.project_title} (v{sub.version})
+            </h1>
+            <StatusBadge status={sub.status} />
+          </div>
+          <p className="mt-1 text-xs text-slate-500">{sub.group_name} · {sub.class_name}</p>
+          <p className="mt-0.5 text-xs text-slate-500">By {sub.submitted_by_name} · {when(sub.submitted_at)}</p>
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setShowRecords(true)}
+              className="rounded-xl border border-teal-600 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-700"
+            >
+              View contributions
+            </button>
+          </div>
+        </header>
+
+        {/* Desktop open editorial header */}
+        <header className="hidden border-b border-slate-200 pb-6 md:block">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               <Eyebrow>

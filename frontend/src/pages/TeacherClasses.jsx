@@ -6,6 +6,7 @@ import ConfirmDialog from '../components/ConfirmDialog'
 import EmptyState from '../components/EmptyState'
 import { PlusIcon } from '../components/icons'
 import PageHeader from '../components/PageHeader'
+import StatusBadge from '../components/StatusBadge'
 import ClassForm from './ClassForm'
 import { errorText } from './errorText'
 
@@ -43,14 +44,32 @@ export default function TeacherClasses() {
 
   return (
     <main className="p-4 sm:p-8">
-      <div className="mx-auto max-w-5xl space-y-6">
-        <PageHeader title="My classes" subtitle="Share a Class ID so groups can enroll.">
-          <label className="flex items-center gap-2 text-sm text-slate-600">
-            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="accent-teal-700" />
-            Show archived
+      <div className="mx-auto max-w-5xl space-y-4 md:space-y-6">
+        {/* Mobile header actions matching TeacherClassesScreen */}
+        <div className="space-y-3 md:hidden">
+          <button
+            type="button"
+            onClick={() => setEditing({})}
+            className="flex min-h-[48px] w-full items-center justify-center rounded-[14px] bg-teal-600 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-teal-700"
+          >
+            + Create Class
+          </button>
+          <label className="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="accent-teal-600" />
+            Show archived classes
           </label>
-          <button onClick={() => setEditing({})} className="flex items-center gap-2 rounded bg-teal-700 px-4 py-2.5 font-semibold text-white shadow hover:bg-teal-800"><PlusIcon />New class</button>
-        </PageHeader>
+        </div>
+
+        {/* Desktop header */}
+        <div className="hidden md:block">
+          <PageHeader title="My classes" subtitle="Share a Class ID so groups can enroll.">
+            <label className="flex items-center gap-2 text-sm text-slate-600">
+              <input type="checkbox" checked={showArchived} onChange={(e) => setShowArchived(e.target.checked)} className="accent-teal-700" />
+              Show archived
+            </label>
+            <button onClick={() => setEditing({})} className="flex items-center gap-2 rounded bg-teal-700 px-4 py-2.5 font-semibold text-white shadow hover:bg-teal-800"><PlusIcon />New class</button>
+          </PageHeader>
+        </div>
 
         {editing && (
           <ClassForm cls={editing.id ? editing : null} onSaved={saved} onCancel={() => setEditing(null)} />
@@ -59,12 +78,38 @@ export default function TeacherClasses() {
         {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
         {classes === null && !error && <p className="text-slate-500">Loading...</p>}
         {classes?.length === 0 && (
-          <EmptyState title="No classes yet" action={<button onClick={() => setEditing({})} className="rounded bg-teal-700 px-4 py-2.5 font-semibold text-white hover:bg-teal-800">Create your first class</button>}>
+          <EmptyState title="No classes yet" action={<button onClick={() => setEditing({})} className="rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-teal-700 md:rounded md:bg-teal-700 md:font-semibold">Create your first class</button>}>
             Create one to get a Class ID your students can use.
           </EmptyState>
         )}
 
-        <ul className="grid gap-5 sm:grid-cols-2">
+        {/* Mobile card list matching TeacherClassesScreen */}
+        <ul className="space-y-2.5 md:hidden">
+          {classes?.map((c) => (
+            <li key={c.id} className={`card p-4 ${c.archived_at ? 'opacity-65' : ''}`}>
+              <Link to={`/teacher/classes/${c.id}`} className="block">
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="truncate font-display text-[17px] font-extrabold text-ink">{c.name}</h2>
+                  {c.archived_at && <StatusBadge status="archived" />}
+                </div>
+                <p className="mt-1 text-xs text-slate-500">
+                  {c.academic_year} · {c.year_level}{c.section ? ` (${c.section})` : ''}
+                </p>
+                <p className="mt-2 text-[13px] font-bold text-teal-700">Class Code: {c.class_code}</p>
+              </Link>
+              {!c.archived_at && (
+                <div className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-3 text-xs font-bold">
+                  <Link to={`/teacher/classes/${c.id}`} className="rounded-xl bg-teal-600 px-3.5 py-2 text-white">Open</Link>
+                  <button type="button" onClick={() => setEditing(c)} className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-slate-700">Edit</button>
+                  <button type="button" onClick={() => setArchiving(c)} className="ml-auto px-2 py-2 text-red-600">Archive</button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+
+        {/* Desktop grid */}
+        <ul className="hidden gap-5 sm:grid-cols-2 md:grid">
           {classes?.map((c) => (
             <li key={c.id} className={`card p-5 ${c.archived_at ? 'opacity-60' : ''}`}>
               <div className="flex items-start justify-between gap-3">

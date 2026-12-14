@@ -39,8 +39,8 @@ export default function AssignmentsPage() {
 
   return (
     <main className="p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="border-b border-slate-200 pb-6">
+      <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+        <header className="hidden border-b border-slate-200 pb-6 md:block">
           <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
             Assignments
           </h1>

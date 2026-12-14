@@ -1,14 +1,17 @@
+import secrets
+
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.google import google_client_ids, verify_google_credential
 from app.core.rate_limit import rate_limit
 from app.core.security import create_access_token, hash_password, verify_password
 from app.dependencies.auth import get_current_user
 from app.models.user import User
-from app.schemas.user import LoginIn, PasswordIn, ProfileIn, RegisterIn, TokenOut, UserOut
+from app.schemas.user import GoogleIn, LoginIn, PasswordIn, ProfileIn, RegisterIn, TokenOut, UserOut
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -38,6 +41,35 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
+    return _token(user)
+
+
+@router.post("/google", response_model=TokenOut,
+             dependencies=[Depends(rate_limit("google", limit=10, window=60))])
+def google_login(data: GoogleIn, db: Session = Depends(get_db)):
+    if not google_client_ids():
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in is not configured")
+    claims = verify_google_credential(data.credential)
+    if not claims:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Google sign-in failed. Please try again.")
+
+    sub, email = claims["sub"], claims["email"].lower()
+    user = db.scalar(select(User).where(User.google_sub == sub))
+    if not user:
+        # Google verified this email, so it's safe to link an existing password account to it
+        user = db.scalar(select(User).where(User.email == email))
+        if user:
+            user.google_sub = sub
+        else:
+            name = (claims.get("name") or email.split("@")[0]).strip()[:120]
+            user = User(full_name=name if len(name) >= 2 else email[:120], email=email, role=data.role,
+                        google_sub=sub, password_hash=hash_password(secrets.token_urlsafe(32)))
+            db.add(user)
+        try:
+            db.commit()
+        except IntegrityError:
+            db.rollback()
+            raise HTTPException(status.HTTP_409_CONFLICT, "This account is already linked. Please try again.")
     return _token(user)
 
 

@@ -15,6 +15,8 @@ class Settings(BaseSettings):
     # On Render this should point at a persistent disk mount (e.g. /var/data/uploads).
     UPLOAD_DIR: str = "./uploads"
     MAX_UPLOAD_MB: int = 20
+    # Comma-separated OAuth client IDs (web, Android, iOS) allowed to sign in with Google.
+    GOOGLE_CLIENT_ID: str = ""
 
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":

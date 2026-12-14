@@ -31,7 +31,7 @@ api.interceptors.response.use(
   (r) => r,
   (err) => {
     const url = err.config?.url || ''
-    if (err.response?.status === 401 && getToken() && !url.startsWith('/auth/login') && !url.startsWith('/auth/register')) {
+    if (err.response?.status === 401 && getToken() && !url.startsWith('/auth/login') && !url.startsWith('/auth/register') && !url.startsWith('/auth/google')) {
       clearToken()
       sessionStorage.setItem('gs-expired', '1')
       window.dispatchEvent(new Event('gs-session-expired'))

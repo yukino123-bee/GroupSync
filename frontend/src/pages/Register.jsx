@@ -3,13 +3,14 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import AuthLayout from '../components/AuthLayout'
 import Field from '../components/Field'
+import GoogleButton from '../components/GoogleButton'
 import { MailIcon, ShieldIcon, UserIcon } from '../components/icons'
 import PasswordField from '../components/PasswordField'
 import RoleToggle from '../components/RoleToggle'
 import { errorText } from './errorText'
 
 export default function Register() {
-  const { user, register } = useAuth()
+  const { user, register, googleLogin } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({
     full_name: '', email: '', password: '', confirm_password: '', role: 'student',
@@ -32,6 +33,18 @@ export default function Register() {
     }
   }
 
+  const google = async (credential) => {
+    setError('')
+    setBusy(true)
+    try {
+      await googleLogin({ credential, role: form.role })
+      navigate('/')
+    } catch (err) {
+      setError(errorText(err))
+      setBusy(false)
+    }
+  }
+
   const set = (k) => (e) => setForm({ ...form, [k]: e.target.value })
 
   return (
@@ -40,6 +53,7 @@ export default function Register() {
       <p className="text-sm text-slate-500">Start organizing your group projects.</p>
       <form onSubmit={submit} className="mt-6 space-y-5">
         <RoleToggle value={form.role} onChange={(role) => setForm({ ...form, role })} />
+        <GoogleButton onCredential={google} text="signup_with" disabled={busy} />
         <Field label="Full name" required autoComplete="name" icon={<UserIcon />} value={form.full_name} onChange={set('full_name')} />
         <Field label="Email" type="email" required autoComplete="email" placeholder="name@example.com" icon={<MailIcon />} value={form.email} onChange={set('email')} />
         <PasswordField label="Password" required minLength={8} autoComplete="new-password" placeholder="At least 8 characters" value={form.password} onChange={set('password')} />

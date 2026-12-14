@@ -90,8 +90,9 @@ export default function MyTasks() {
 
   return (
     <main className="p-4 sm:p-8">
-      <div className="mx-auto max-w-6xl space-y-6">
-        <header className="space-y-5 border-b border-slate-200 pb-6">
+      <div className="mx-auto max-w-6xl space-y-4 md:space-y-6">
+        {/* Desktop header + summary strip */}
+        <header className="hidden space-y-5 border-b border-slate-200 pb-6 md:block">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink sm:text-4xl">
@@ -135,8 +136,83 @@ export default function MyTasks() {
 
         <PageState data={tasks} error={error} />
 
+        {/* Mobile layout matching MyTasksScreen */}
         {tasks && (
-          <section className="card overflow-hidden">
+          <div className="space-y-3 md:hidden">
+            {tasks.length > 0 && (
+              <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-0.5">
+                {summaryTabs.map((item) => {
+                  const active = statusFilter === item.id
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => setStatusFilter(item.id)}
+                      className={`shrink-0 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                        active
+                          ? 'border-teal-600 bg-teal-600 text-white'
+                          : 'border-[#E6EDF2] bg-white text-slate-600'
+                      }`}
+                    >
+                      {item.label} ({item.value})
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            {tasks.length === 0 ? (
+              <div className="card p-4">
+                <EmptyState title="No assigned tasks">
+                  Tasks assigned to you will appear here.
+                </EmptyState>
+              </div>
+            ) : filtered.length === 0 ? (
+              <div className="card p-6 text-center text-sm text-slate-500">
+                No tasks match your current filter.
+              </div>
+            ) : (
+              <ul className="space-y-2.5">
+                {filtered.map((t) => {
+                  const late = t.deadline && new Date(t.deadline).getTime() < now && !isDone(t.status)
+                  const isExpanded = expanded === t.id
+                  return (
+                    <li key={t.id} className="card p-4">
+                      <button
+                        type="button"
+                        onClick={() => setExpanded(isExpanded ? null : t.id)}
+                        className="w-full text-left"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="truncate text-[15px] font-bold text-ink">{t.title}</span>
+                          <StatusBadge status={t.status} />
+                        </div>
+                        <p className="mt-1.5 text-xs text-slate-500">
+                          {t.group_name} · Priority: {t.priority}
+                          {t.deadline ? (
+                            <span className={late ? ' font-semibold text-red-700' : ''}>
+                              {' · '}{late ? 'Overdue ' : 'Due '}{when(t.deadline)}
+                            </span>
+                          ) : ' · Due —'}
+                        </p>
+                      </button>
+
+                      {isExpanded && (
+                        <div className="mt-3 border-t border-slate-100 pt-3">
+                          <TaskDetail task={t} leader={false} onChanged={load} />
+                        </div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
+        )}
+
+        {/* Desktop card table */}
+        {tasks && (
+          <section className="hidden card overflow-hidden md:block">
             {/* Integrated toolbar */}
             <div className="flex flex-col gap-3 border-b border-slate-100 px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
               <h2 className="font-display text-base font-bold text-ink">

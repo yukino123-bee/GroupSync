@@ -51,6 +51,7 @@ export function AuthProvider({ children }) {
         loading,
         login: (b, opts) => authenticate('/auth/login', b, opts),
         register: (b) => authenticate('/auth/register', b),
+        googleLogin: (b, opts) => authenticate('/auth/google', b, opts),
         logout,
       }}
     >

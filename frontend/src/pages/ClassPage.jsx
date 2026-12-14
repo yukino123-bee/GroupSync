@@ -69,8 +69,24 @@ export default function ClassPage() {
           <span>My classes</span>
         </Link>
 
-        {/* Open editorial header: identity on the left, class code on the right, hairline metric strip below */}
-        <header className="border-b border-slate-200 pb-6">
+        {/* Mobile summary card matching ClassDetailScreen */}
+        <header className="card p-4 md:hidden">
+          <h1 className="font-display text-[17px] font-extrabold text-ink">{cls.name}</h1>
+          <p className="mt-1 text-xs text-slate-500">
+            {cls.academic_year} · {cls.year_level}{cls.section ? ` (${cls.section})` : ''}
+          </p>
+          {cls.description && <p className="mt-1.5 text-xs text-slate-600">{cls.description}</p>}
+          <div className="mt-3">
+            <CodeChip label="Class Code" code={cls.class_code} />
+          </div>
+          <p className="mt-2.5 text-xs text-slate-500">
+            {groups.length} group{groups.length === 1 ? '' : 's'} · {totalMembers} student{totalMembers === 1 ? '' : 's'}
+            {requests.length > 0 && <span className="font-semibold text-amber-700"> · {requests.length} pending</span>}
+          </p>
+        </header>
+
+        {/* Desktop open editorial header */}
+        <header className="hidden border-b border-slate-200 pb-6 md:block">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="min-w-0">
               <Eyebrow>
