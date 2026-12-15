@@ -16,7 +16,7 @@ class Settings(BaseSettings):
     UPLOAD_DIR: str = "./uploads"
     MAX_UPLOAD_MB: int = 20
     # Comma-separated OAuth client IDs (web, Android, iOS) allowed to sign in with Google.
-    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_ID: str = "184477568578-b07lnta8g6j0mu45ts3trbpsg6hjdds6.apps.googleusercontent.com"
 
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":

@@ -6,7 +6,9 @@ const rawBaseUrl = (import.meta.env.VITE_API_URL || 'https://groupsync-7nif.onre
 
 const api = axios.create({
   baseURL: rawBaseUrl.endsWith('/api') ? rawBaseUrl : `${rawBaseUrl}/api`,
-  timeout: 30000,
+  // Render's free service can take over 30 seconds to wake from sleep.
+  // Keep the request alive long enough for the first auth request to finish.
+  timeout: 90000,
 })
 
 // "Keep me logged in" stores the token in localStorage; otherwise it dies with the tab
