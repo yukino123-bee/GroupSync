@@ -10,6 +10,7 @@ import { LoadingView } from '../components/ui'
 import AnnouncementsScreen from '../screens/AnnouncementsScreen'
 import AssignmentsScreen from '../screens/AssignmentsScreen'
 import GroupDetailScreen from '../screens/GroupDetailScreen'
+import ForgotPasswordScreen from '../screens/ForgotPasswordScreen'
 import LoginScreen from '../screens/LoginScreen'
 import MyTasksScreen from '../screens/MyTasksScreen'
 import NotificationsScreen from '../screens/NotificationsScreen'
@@ -209,6 +210,7 @@ export default function AppNavigator() {
         {!user ? (
           <>
             <Stack.Screen name="Login" component={LoginScreen} options={{ headerShown: false }} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} options={{ headerShown: false }} />
             <Stack.Screen name="Register" component={RegisterScreen} options={{ headerShown: false }} />
           </>
         ) : (

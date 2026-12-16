@@ -133,6 +133,10 @@ export default function LoginScreen({ navigation }: any) {
 
             <PrimaryButton title="Sign in" onPress={handleSubmit} loading={loading} style={{ marginTop: 8 }} />
 
+            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword')} disabled={loading}>
+              <Text style={styles.forgotLink}>Forgot password?</Text>
+            </TouchableOpacity>
+
             <View style={styles.footerRow}>
               <Text style={styles.footerText}>New to GroupSync? </Text>
               <TouchableOpacity onPress={() => navigation.navigate('Register')}>
@@ -188,6 +192,7 @@ const styles = StyleSheet.create({
   },
   inputInner: { flex: 1, paddingVertical: 11, fontSize: 15, color: colors.ink },
   footerRow: { flexDirection: 'row', justifyContent: 'center', marginTop: 16 },
+  forgotLink: { fontSize: 13, color: colors.teal, fontWeight: '700', textAlign: 'right', marginTop: 14 },
   footerText: { fontSize: 13, color: colors.muted },
   footerLink: { fontSize: 13, color: colors.teal, fontWeight: '700' },
 })
