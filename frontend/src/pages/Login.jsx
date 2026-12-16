@@ -65,6 +65,7 @@ export default function Login() {
         <GoogleButton onCredential={google} text="signin_with" disabled={busy} />
         <Field label="Email" type="email" required autoComplete="email" placeholder="name@example.com" icon={<MailIcon />} value={form.email} onChange={set('email')} />
         <PasswordField label="Password" required autoComplete="current-password" placeholder="Your password" value={form.password} onChange={set('password')} />
+        <div className="-mt-2 text-right"><Link to="/forgot-password" className="text-sm font-semibold text-teal-700 hover:underline">Forgot password?</Link></div>
         <label className="flex items-center gap-2 text-sm text-slate-600">
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="accent-teal-700" />
           Keep me logged in on this device

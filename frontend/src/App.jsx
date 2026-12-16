@@ -7,6 +7,8 @@ import AssignmentsPage from './pages/AssignmentsPage'
 import ClassPage from './pages/ClassPage'
 import GroupPage from './pages/GroupPage'
 import Login from './pages/Login'
+import ForgotPassword from './pages/ForgotPassword'
+import ResetPassword from './pages/ResetPassword'
 import MobileGoogleAuth from './pages/MobileGoogleAuth'
 import MyTasks from './pages/MyTasks'
 import NotFound from './pages/NotFound'
@@ -39,6 +41,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="/register" element={<Register />} />
           <Route path="/mobile-google-auth" element={<MobileGoogleAuth />} />
           <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>

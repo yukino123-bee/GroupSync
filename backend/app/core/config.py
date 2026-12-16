@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     MAX_UPLOAD_MB: int = 20
     # Comma-separated OAuth client IDs (web, Android, iOS) allowed to sign in with Google.
     GOOGLE_CLIENT_ID: str = "184477568578-b07lnta8g6j0mu45ts3trbpsg6hjdds6.apps.googleusercontent.com"
+    RESEND_API_KEY: str = ""
+    RESEND_FROM_EMAIL: str = "GroupSync <onboarding@resend.dev>"
 
     @model_validator(mode="after")
     def validate_production_settings(self) -> "Settings":

@@ -1,17 +1,21 @@
 import secrets
+import requests
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.google import google_client_ids, verify_google_credential
 from app.core.rate_limit import rate_limit
 from app.core.security import create_access_token, hash_password, verify_password
 from app.dependencies.auth import get_current_user
 from app.models.user import User
-from app.schemas.user import GoogleIn, LoginIn, PasswordIn, ProfileIn, RegisterIn, TokenOut, UserOut
+from app.schemas.user import ForgotPasswordIn, GoogleIn, LoginIn, PasswordIn, ProfileIn, RegisterIn, ResetPasswordIn, TokenOut, UserOut
+from jose import JWTError, jwt
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -41,6 +45,53 @@ def login(data: LoginIn, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     if not user or not verify_password(data.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid email or password")
+    return _token(user)
+
+
+@router.post("/forgot-password", dependencies=[Depends(rate_limit("forgot-password", limit=5, window=900))])
+def forgot_password(data: ForgotPasswordIn, db: Session = Depends(get_db)):
+    # Always return the same response so account existence is not disclosed.
+    user = db.scalar(select(User).where(User.email == data.email.lower()))
+    if user and settings.RESEND_API_KEY:
+        token = jwt.encode(
+            {"sub": str(user.id), "purpose": "password-reset", "exp": datetime.now(timezone.utc) + timedelta(minutes=30)},
+            settings.SECRET_KEY,
+            algorithm=settings.ALGORITHM,
+        )
+        reset_url = f"{settings.FRONTEND_URL.rstrip('/')}/reset-password?token={token}"
+        try:
+            response = requests.post(
+                "https://api.resend.com/emails",
+                headers={"Authorization": f"Bearer {settings.RESEND_API_KEY}", "Content-Type": "application/json"},
+                json={
+                    "from": settings.RESEND_FROM_EMAIL,
+                    "to": [user.email],
+                    "subject": "Reset your GroupSync password",
+                    "html": f"<p>We received a request to reset your GroupSync password.</p><p><a href=\"{reset_url}\">Reset your password</a></p><p>This link expires in 30 minutes.</p>",
+                },
+                timeout=10,
+            )
+            response.raise_for_status()
+        except requests.RequestException:
+            # Do not reveal provider/account details to the caller.
+            pass
+    return {"message": "If an account exists for that email, a reset link has been sent."}
+
+
+@router.post("/reset-password", response_model=TokenOut, dependencies=[Depends(rate_limit("reset-password", limit=10, window=900))])
+def reset_password(data: ResetPasswordIn, db: Session = Depends(get_db)):
+    try:
+        claims = jwt.decode(data.token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        if claims.get("purpose") != "password-reset":
+            raise JWTError
+        user_id = int(claims["sub"])
+    except (JWTError, KeyError, ValueError, TypeError):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This reset link is invalid or expired")
+    user = db.get(User, user_id)
+    if not user:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "This reset link is invalid or expired")
+    user.password_hash = hash_password(data.password)
+    db.commit()
     return _token(user)
 
 
