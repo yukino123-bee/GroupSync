@@ -7,6 +7,7 @@ import AssignmentsPage from './pages/AssignmentsPage'
 import ClassPage from './pages/ClassPage'
 import GroupPage from './pages/GroupPage'
 import Login from './pages/Login'
+import MobileGoogleAuth from './pages/MobileGoogleAuth'
 import MyTasks from './pages/MyTasks'
 import NotFound from './pages/NotFound'
 import Notifications from './pages/Notifications'
@@ -39,6 +40,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/mobile-google-auth" element={<MobileGoogleAuth />} />
           <Route element={<ProtectedRoute><AppShell /></ProtectedRoute>}>
             <Route path="/notifications" element={<Notifications />} />
             <Route path="/student" element={guard('student', <StudentDashboard />)} />

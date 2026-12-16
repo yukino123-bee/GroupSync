@@ -11,11 +11,12 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '../auth/AuthContext'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 import { Card, ErrorBanner, Field, Logo, PrimaryButton } from '../components/ui'
 import { colors, errorText } from '../theme'
 
 export default function RegisterScreen({ navigation }: any) {
-  const { register } = useAuth()
+  const { register, googleLogin } = useAuth()
   const [role, setRole] = useState<'student' | 'teacher'>('student')
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
@@ -58,6 +59,18 @@ export default function RegisterScreen({ navigation }: any) {
     }
   }
 
+  const handleGoogle = async (credential: string) => {
+    setError('')
+    setLoading(true)
+    try {
+      await googleLogin({ credential, role })
+    } catch (err) {
+      setError(errorText(err, 'Google sign-up failed'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
   return (
     <SafeAreaView style={styles.safe}>
       <KeyboardAvoidingView
@@ -93,6 +106,13 @@ export default function RegisterScreen({ navigation }: any) {
             </View>
 
             <ErrorBanner message={error} />
+
+            <GoogleAuthButton
+              label="Sign up with Google"
+              disabled={loading}
+              onCredential={handleGoogle}
+              onError={setError}
+            />
 
             <Field
               label="Full name"

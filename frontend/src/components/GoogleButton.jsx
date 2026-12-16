@@ -21,7 +21,7 @@ function loadGoogleScript() {
 }
 
 // The latest callback lives in a ref, so Google's one-time initialize always calls fresh state
-export default function GoogleButton({ onCredential, text = 'continue_with', disabled = false }) {
+export default function GoogleButton({ onCredential, text = 'continue_with', disabled = false, showDivider = true }) {
   const holder = useRef(null)
   const callback = useRef(onCredential)
   const [failed, setFailed] = useState(false)
@@ -59,9 +59,11 @@ export default function GoogleButton({ onCredential, text = 'continue_with', dis
           ? <p className="text-sm text-slate-500">Google sign-in couldn't load. Check your connection or use email.</p>
           : <div ref={holder} className="w-full flex justify-center" />}
       </div>
-      <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-400">
-        <span className="h-px flex-1 bg-slate-200" />or use email<span className="h-px flex-1 bg-slate-200" />
-      </div>
+      {showDivider && (
+        <div className="flex items-center gap-3 text-xs font-medium uppercase tracking-wide text-slate-400">
+          <span className="h-px flex-1 bg-slate-200" />or use email<span className="h-px flex-1 bg-slate-200" />
+        </div>
+      )}
     </div>
   )
 }

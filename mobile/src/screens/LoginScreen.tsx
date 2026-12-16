@@ -12,11 +12,12 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { useAuth } from '../auth/AuthContext'
+import GoogleAuthButton from '../components/GoogleAuthButton'
 import { Card, ErrorBanner, Logo, PrimaryButton } from '../components/ui'
 import { colors, errorText } from '../theme'
 
 export default function LoginScreen({ navigation }: any) {
-  const { login } = useAuth()
+  const { login, googleLogin } = useAuth()
   const [role, setRole] = useState<'student' | 'teacher'>('student')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -35,6 +36,18 @@ export default function LoginScreen({ navigation }: any) {
       await login({ email: email.trim(), password }, { expectRole: role })
     } catch (err) {
       setError(errorText(err, 'Unable to sign in'))
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const handleGoogle = async (credential: string) => {
+    setError('')
+    setLoading(true)
+    try {
+      await googleLogin({ credential, role }, { expectRole: role })
+    } catch (err) {
+      setError(errorText(err, 'Google sign-in failed'))
     } finally {
       setLoading(false)
     }
@@ -76,6 +89,13 @@ export default function LoginScreen({ navigation }: any) {
             </View>
 
             <ErrorBanner message={error} />
+
+            <GoogleAuthButton
+              label="Continue with Google"
+              disabled={loading}
+              onCredential={handleGoogle}
+              onError={setError}
+            />
 
             <Text style={styles.label}>Email</Text>
             <View style={styles.inputRow}>

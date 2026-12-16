@@ -21,6 +21,10 @@ interface AuthContextValue {
     confirm_password: string
     role: 'student' | 'teacher'
   }) => Promise<User>
+  googleLogin: (
+    body: { credential: string; role: 'student' | 'teacher' },
+    opts?: { expectRole?: 'student' | 'teacher' },
+  ) => Promise<User>
   logout: () => Promise<void>
 }
 
@@ -81,6 +85,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         login: (b, opts) => authenticate('/auth/login', b, opts),
         register: (b) => authenticate('/auth/register', b),
+        googleLogin: (b, opts) => authenticate('/auth/google', b, opts),
         logout,
       }}
     >

@@ -2,6 +2,7 @@
   "expo": {
     "name": "GroupSync",
     "slug": "gsync",
+    "scheme": "groupsync",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -30,7 +31,8 @@
     },
     "plugins": [
       "expo-sharing",
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-web-browser"
     ]
   }
 }

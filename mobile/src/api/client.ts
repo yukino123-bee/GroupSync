@@ -18,7 +18,7 @@ let onExpiredCallback: (() => void) | null = null
 
 export const api = axios.create({
   baseURL: defaultBaseUrl,
-  timeout: 30000,
+  timeout: 90000,
 })
 
 export function setOnSessionExpired(cb: () => void) {
@@ -79,7 +79,8 @@ api.interceptors.response.use(
       err.response?.status === 401 &&
       (await getToken()) &&
       !url.startsWith('/auth/login') &&
-      !url.startsWith('/auth/register')
+      !url.startsWith('/auth/register') &&
+      !url.startsWith('/auth/google')
     ) {
       await clearToken()
       onExpiredCallback?.()
