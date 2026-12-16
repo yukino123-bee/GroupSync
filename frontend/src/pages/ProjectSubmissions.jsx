@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import api from '../api/client'
 import Panel from '../components/Panel'
 import StatusBadge from '../components/StatusBadge'
@@ -16,6 +16,8 @@ export default function ProjectSubmissions({ group }) {
   const [form, setForm] = useState({ project_title: group.project_title, project_description: group.project_description || '', notes: '' })
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [selectedFiles, setSelectedFiles] = useState([])
+  const fileInputRef = useRef(null)
 
   const load = useCallback(() => {
     api.get(base).then((r) => setVersions(r.data), (err) => setError(errorText(err)))
@@ -36,6 +38,7 @@ export default function ProjectSubmissions({ group }) {
     try {
       await api.post(base, data)
       e.target.reset()
+      setSelectedFiles([])
       load()
     } catch (err) {
       setError(errorText(err))
@@ -65,7 +68,44 @@ export default function ProjectSubmissions({ group }) {
             Notes for the teacher (optional)
             <textarea name="notes" rows={2} value={form.notes} onChange={set('notes')} className={input} />
           </label>
-          <input type="file" name="files" multiple aria-label="Project files" className="block text-xs" />
+          <div>
+            <span className="block font-medium text-slate-700">Project files</span>
+            <input
+              ref={fileInputRef}
+              type="file"
+              name="files"
+              multiple
+              aria-label="Project files"
+              className="sr-only"
+              onChange={(event) => setSelectedFiles(Array.from(event.target.files || []))}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="mt-1 flex w-full items-center justify-between gap-3 rounded border border-dashed border-slate-300 bg-white px-3 py-3 text-left transition hover:border-teal-600 hover:bg-teal-50 focus-visible:border-teal-600"
+            >
+              <span className="min-w-0">
+                <span className="flex items-center gap-2 font-medium text-slate-700">
+                  <span aria-hidden="true" className="text-lg leading-none text-teal-700">＋</span>
+                  {selectedFiles.length ? 'Add more files' : 'Choose project files'}
+                </span>
+                <span className="mt-0.5 block truncate text-xs font-normal text-slate-500">
+                  {selectedFiles.length ? `${selectedFiles.length} file${selectedFiles.length === 1 ? '' : 's'} selected` : 'Attach one or more files for your teacher'}
+                </span>
+              </span>
+              <span className="shrink-0 rounded bg-teal-50 px-2.5 py-1.5 text-xs font-semibold text-teal-800">Browse</span>
+            </button>
+            {selectedFiles.length > 0 && (
+              <ul className="mt-2 space-y-1" aria-label="Selected project files">
+                {selectedFiles.map((file) => (
+                  <li key={`${file.name}-${file.size}-${file.lastModified}`} className="flex min-w-0 items-center gap-2 rounded bg-white px-2.5 py-1.5 text-xs text-slate-600">
+                    <span aria-hidden="true" className="text-teal-700">•</span>
+                    <span className="truncate">{file.name}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
           <button disabled={busy} className="rounded bg-teal-700 px-4 py-2 text-white hover:bg-teal-800 disabled:opacity-50">
             {busy ? 'Submitting...' : 'Submit to teacher'}
           </button>
